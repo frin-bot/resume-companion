@@ -149,7 +149,7 @@ class StaticPageTests(unittest.TestCase):
         self.assertIn("Domain=.efrain.me", early)
         self.assertIn("Domain=.frin.bot", early)
         self.assertIn("prefers-color-scheme: dark", early)
-        self.assertIn('href="styles.css?v=46"', head)
+        self.assertIn('href="styles.css?v=47"', head)
         self.assertIn("data-theme", early)
         self.assertIn('name="color-scheme" content="light dark"', head[:script_at])
         css = (ROOT / "styles.css").read_text()
@@ -167,6 +167,17 @@ class StaticPageTests(unittest.TestCase):
         self.assertNotIn(".snow-toggle:hover,\n.snow-toggle:focus-visible { opacity: 1; }", css)
         self.assertIn("html.snow-off .snow-toggle:hover", css)
         self.assertIn(".snow-toggle[aria-pressed=\"false\"]:hover", css)
+
+    def test_holiday_theme_fades_wreath_and_snow(self):
+        css = (ROOT / "styles.css").read_text()
+        self.assertIn(".floating-logo .logo-wreath", css)
+        self.assertIn("html.snow-off .floating-logo .logo-wreath", css)
+        self.assertIn("opacity 480ms ease", css)
+        self.assertIn("html.snow-off .snow { opacity: 0; }", css)
+        self.assertIn("transition: opacity 420ms ease;", css)
+        js = (ROOT / "app.js").read_text()
+        self.assertIn("const FADE_MS = reduceMotion ? 0 : 420;", js)
+        self.assertIn("if (!enabled) stop();", js)
 
     def test_manifest_description_matches_headline(self):
         self.assertEqual(self.manifest["description"], self.payload["meta"]["titleLine"])

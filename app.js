@@ -1805,6 +1805,10 @@ function initSnow() {
     raf = requestAnimationFrame(frame);
   }
 
+  // Match styles.css holiday fade. Keep drawing through the fade-out, then clear.
+  const FADE_MS = reduceMotion ? 0 : 420;
+  let fadeTimer = 0;
+
   function start() {
     if (running || !enabled) return;
     if (document.visibilityState === 'hidden') return;
@@ -1827,7 +1831,14 @@ function initSnow() {
     flakes = [];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    canvas.hidden = true;
+    // Leave the canvas in the tree so opacity can fade; pointer-events stay off.
+    canvas.hidden = false;
+  }
+
+  function clearFadeTimer() {
+    if (!fadeTimer) return;
+    clearTimeout(fadeTimer);
+    fadeTimer = 0;
   }
 
   function setEnabled(on, save) {
@@ -1836,8 +1847,20 @@ function initSnow() {
     document.documentElement.classList.toggle('snow-off', !on);
     window.dispatchEvent(new CustomEvent('snowchange'));
     if (save) writePref(on);
-    if (on) start();
-    else stop();
+    clearFadeTimer();
+    if (on) {
+      start();
+      return;
+    }
+    // Let CSS fade the canvas with the wreath, then stop the loop.
+    if (FADE_MS === 0) {
+      stop();
+      return;
+    }
+    fadeTimer = setTimeout(() => {
+      fadeTimer = 0;
+      if (!enabled) stop();
+    }, FADE_MS);
   }
 
   const saved = readPref();

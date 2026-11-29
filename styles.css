@@ -66,7 +66,8 @@
   box-shadow: 0 12px 28px -10px rgba(0,0,0,0.3);
 }
 .floating-logo img { width: 58px; height: 58px; flex-shrink: 0; display: block; }
-/* Same transform as the avatar, so the frame drops and rolls with it. */
+/* Same transform as the avatar, so the frame drops and rolls with it.
+   Fade and ease the scale so toggling holiday does not pop. */
 .floating-logo .logo-wreath {
   position: absolute;
   left: 50%;
@@ -74,11 +75,31 @@
   width: 114px;
   height: auto;
   aspect-ratio: 228 / 234;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  visibility: visible;
   pointer-events: none;
   z-index: 1;
+  transition:
+    opacity 480ms ease,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
-html.snow-off .floating-logo .logo-wreath { visibility: hidden; }
+html.snow-off .floating-logo .logo-wreath {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(0.88);
+  transition:
+    opacity 360ms ease,
+    transform 360ms ease,
+    visibility 0s linear 360ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-logo .logo-wreath,
+  html.snow-off .floating-logo .logo-wreath {
+    transition: none;
+  }
+}
 
 /* Rises from below the screen and rests centered, clear of the ask chip and theme controls. */
 .tilt-prompt {
@@ -1701,7 +1722,8 @@ html:not(.js) .exp-sticky { display: none; }
   margin: 0 0 4px;
 }
 
-/* Fixed snowfall. Under the logo and the corner controls, and it never takes clicks. */
+/* Fixed snowfall. Under the logo and the corner controls, and it never takes clicks.
+   Opacity follows the holiday toggle so flakes ease in and out with the wreath. */
 .snow {
   position: fixed;
   inset: 0;
@@ -1710,8 +1732,14 @@ html:not(.js) .exp-sticky { display: none; }
   display: block;
   pointer-events: none;
   z-index: 40;
+  opacity: 1;
+  transition: opacity 420ms ease;
 }
+html.snow-off .snow { opacity: 0; }
 .snow[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .snow { transition: none; }
+}
 
 /* Floating link to chat.efrain.me. Bottom-left, clear of the theme and back-to-top buttons. */
 .ask-launcher {
