@@ -38,7 +38,10 @@
 
 .floating-logo {
   position: fixed;
-  top: 16px;
+  /* Fixed offset for every theme. The wreath hangs past the circle, so
+     keep enough top room that leaves stay on screen when holiday is on,
+     and do not shift the portrait when the wreath is hidden. */
+  top: 36px;
   left: 50%;
   transform: translateX(-50%);
   width: 72px;
@@ -63,8 +66,6 @@
   box-shadow: 0 12px 28px -10px rgba(0,0,0,0.3);
 }
 .floating-logo img { width: 58px; height: 58px; flex-shrink: 0; display: block; }
-/* The wreath hangs past the circle. Drop the portrait so the leaves stay on screen. */
-html:not(.snow-off) .floating-logo { top: 36px; }
 /* Same transform as the avatar, so the frame drops and rolls with it. */
 .floating-logo .logo-wreath {
   position: absolute;
