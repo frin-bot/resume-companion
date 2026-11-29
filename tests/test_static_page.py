@@ -149,13 +149,24 @@ class StaticPageTests(unittest.TestCase):
         self.assertIn("Domain=.efrain.me", early)
         self.assertIn("Domain=.frin.bot", early)
         self.assertIn("prefers-color-scheme: dark", early)
-        self.assertIn('href="styles.css?v=44"', head)
+        self.assertIn('href="styles.css?v=45"', head)
         self.assertIn("data-theme", early)
         self.assertIn('name="color-scheme" content="light dark"', head[:script_at])
         css = (ROOT / "styles.css").read_text()
         self.assertNotIn("html { transition: background", css)
         self.assertIn("light-dark(", css)
         self.assertIn(':root:not([data-theme="light"]) { color-scheme: dark; }', css)
+
+    def test_snow_toggle_off_state_is_not_hover_accent(self):
+        css = (ROOT / "styles.css").read_text()
+        self.assertIn("html.snow-off .snow-toggle", css)
+        self.assertIn(".snow-toggle[aria-pressed=\"false\"]", css)
+        self.assertIn("@media (hover: hover)", css)
+        # Hover used to restore opacity: 1 and the accent fill, so a tap
+        # left the holiday toggle looking on after snowfall was disabled.
+        self.assertNotIn(".snow-toggle:hover,\n.snow-toggle:focus-visible { opacity: 1; }", css)
+        self.assertIn("html.snow-off .snow-toggle:hover", css)
+        self.assertIn(".snow-toggle[aria-pressed=\"false\"]:hover", css)
 
     def test_manifest_description_matches_headline(self):
         self.assertEqual(self.manifest["description"], self.payload["meta"]["titleLine"])
