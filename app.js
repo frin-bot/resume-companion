@@ -808,14 +808,15 @@ function updateScene() {
   const pNextProj = MAP.project(nextItem.coord);
 
   // 3-phase zoom viewBox — per-stop zoom override, fall back to CONFIG.pinZoomTight
-  // On mobile the map box ends above the card. Bias the pin upward so the
-  // pin and its city label sit in the open map band (clear of the card), and
-  // the tighter zoom spreads clustered pins (the SoCal stops) apart.
+  // On mobile the map box already ends above the card, so the pin is framed
+  // in that open band. A slight downward bias keeps it clear of the fixed
+  // portrait/wreath (an upward bias parked it behind the face). The tighter
+  // zoom still spreads clustered pins (the SoCal stops) apart.
   const mobileMap = matchMedia('(max-width: 800px)').matches;
   const zoomMult = mobileMap ? 2.75 : 1.0;
   const currentZoom = (currentItem.zoom || CONFIG.pinZoomTight) * zoomMult;
   const nextZoom = (nextItem.zoom || CONFIG.pinZoomTight) * zoomMult;
-  const pinOffset = mobileMap ? [0, -0.28] : [0, 0];
+  const pinOffset = mobileMap ? [0, 0.10] : [0, 0];
   const vbCurTight = MAP.viewBoxFor(pCurProj, currentZoom, pinOffset);
   const vbNextTight = MAP.viewBoxFor(pNextProj, nextZoom, pinOffset);
   const sameCity = pCurProj[0] === pNextProj[0] && pCurProj[1] === pNextProj[1];
