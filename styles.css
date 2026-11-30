@@ -1632,10 +1632,12 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   .year-big { font-size: clamp(36px, 11vw, 56px); }
 
   /* The card reserves the bottom of the screen. The map ends above it so
-     the pin and its city label are not covered. Leave extra room for the
-     label sitting above the pin (and for the holiday wreath up top). */
+     the pin and its city label are not covered. Use svh (same as
+     .exp-sticky) — plain vh on iOS Safari is the large viewport and can
+     let the card grow over the pin while the URL bar is showing. */
   .map-box {
     bottom: calc(40vh + 112px);
+    bottom: calc(40svh + 112px);
   }
 
   .exp-card {
@@ -1645,6 +1647,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
     right: 16px;
     width: auto;
     max-height: 40vh;
+    max-height: 40svh;
     overflow: hidden;
     transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
     padding: 20px 22px;
