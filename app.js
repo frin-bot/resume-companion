@@ -808,14 +808,14 @@ function updateScene() {
   const pNextProj = MAP.project(nextItem.coord);
 
   // 3-phase zoom viewBox — per-stop zoom override, fall back to CONFIG.pinZoomTight
-  // On mobile the map box ends above the card. A small upward bias keeps
-  // the pin and its label clear of the year, and the tighter zoom spreads
-  // clustered pins (the SoCal stops) apart.
+  // On mobile the map box ends above the card. Bias the pin upward so the
+  // pin and its city label sit in the open map band (clear of the card), and
+  // the tighter zoom spreads clustered pins (the SoCal stops) apart.
   const mobileMap = matchMedia('(max-width: 800px)').matches;
   const zoomMult = mobileMap ? 2.75 : 1.0;
   const currentZoom = (currentItem.zoom || CONFIG.pinZoomTight) * zoomMult;
   const nextZoom = (nextItem.zoom || CONFIG.pinZoomTight) * zoomMult;
-  const pinOffset = mobileMap ? [0, -0.12] : [0, 0];
+  const pinOffset = mobileMap ? [0, -0.28] : [0, 0];
   const vbCurTight = MAP.viewBoxFor(pCurProj, currentZoom, pinOffset);
   const vbNextTight = MAP.viewBoxFor(pNextProj, nextZoom, pinOffset);
   const sameCity = pCurProj[0] === pNextProj[0] && pCurProj[1] === pNextProj[1];
@@ -1007,20 +1007,16 @@ function updateScene() {
     // moves it when that spot is the portrait.
     const preferredSide = mobileTooltip ? 'up' : pickTooltipSide(i, activeIdx);
     placeTooltip(tt, preferredSide, cardOpacity);
+    // Always clear the card. The portrait pass already preferred a side
+    // that misses the face; if the only remaining room grazes the wreath,
+    // a readable city label still beats sitting under the role card.
     if (mobileTooltip && i === activeIdx) {
       const cardTop = document.getElementById('exp-card').getBoundingClientRect().top;
       const box = tt.getBoundingClientRect();
       const overlap = box.bottom - (cardTop - 12);
       if (overlap > 0) {
-        const logo = portraitBox();
-        const liftedTop = box.top - overlap;
-        const hitsLogo = logo && liftedTop < logo.bottom + 8 &&
-          box.right > logo.left && box.left < logo.right &&
-          (box.bottom - overlap) > logo.top;
-        if (!hitsLogo) {
-          const current = parseFloat(tt.style.getPropertyValue('--tt-nudge-y')) || 0;
-          tt.style.setProperty('--tt-nudge-y', (current - overlap) + 'px');
-        }
+        const current = parseFloat(tt.style.getPropertyValue('--tt-nudge-y')) || 0;
+        tt.style.setProperty('--tt-nudge-y', (current - overlap) + 'px');
       }
     }
     tt.classList.toggle('is-current', i === activeIdx);

@@ -844,12 +844,13 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   outline-offset: 2px;
 }
 
-/* Pin tooltips */
+/* Pin tooltips — above the experience card so city labels stay visible
+   when the card and pin share the same band on phones. */
 .pin-tooltips {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: 5;
 }
 .pin-tt {
   position: absolute;
@@ -1631,9 +1632,10 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   .year-big { font-size: clamp(36px, 11vw, 56px); }
 
   /* The card reserves the bottom of the screen. The map ends above it so
-     the pin and its city label are not covered. */
+     the pin and its city label are not covered. Leave extra room for the
+     label sitting above the pin (and for the holiday wreath up top). */
   .map-box {
-    bottom: calc(45vh + 104px);
+    bottom: calc(40vh + 112px);
   }
 
   .exp-card {
@@ -1642,7 +1644,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
     left: 16px;
     right: 16px;
     width: auto;
-    max-height: 45vh;
+    max-height: 40vh;
     overflow: hidden;
     transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
     padding: 20px 22px;
