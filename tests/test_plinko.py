@@ -53,7 +53,12 @@ class PlinkoTests(unittest.TestCase):
         self.assertNotIn("job search", lowered)
 
     def test_accessible_board_result_and_replay(self):
+        self.assertIn('aria-label="Plinko"', self.section)
         self.assertIn('aria-label="Plinko board"', self.section)
+        self.assertNotIn("plinko-title", self.section)
+        self.assertNotIn("plinko-note", self.section)
+        self.assertNotIn(">10<", self.section)
+        self.assertNotIn("The portrait drops", self.section)
         self.assertIn('id="plinko-result"', self.section)
         self.assertIn('aria-live="polite"', self.section)
         self.assertIn('id="plinko-replay"', self.section)
