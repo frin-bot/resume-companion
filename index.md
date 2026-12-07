@@ -135,7 +135,7 @@ framework and no build step.
   That link shows a live status: "Checking…", "Online", or "Offline right now".
   A floating control in the corner links to the same place and shows the same
   status. When the assistant is offline, neither link navigates.
-- Below the footer, a Plinko board drops the portrait through the pegs onto
+- In the footer, a Plinko board drops the portrait through the pegs onto
   one of five links already on the page: Resume, Chat with me, LinkedIn,
   GitHub, or Email.
 

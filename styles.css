@@ -1447,12 +1447,14 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.foot a { transition: color 200ms ease; }
-.foot a:hover { color: var(--accent); }
+.foot-meta a { transition: color 200ms ease; }
+.foot-meta a:hover { color: var(--accent); }
 .foot {
   margin-top: 80px;
   padding-top: 24px;
   border-top: 1px solid var(--rule);
+}
+.foot-meta {
   display: flex;
   justify-content: space-between;
   font-family: var(--ff-mono);
@@ -1467,7 +1469,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
 .meta-val a,
 .cert-title a,
 .project-title a,
-.foot a,
+.foot-meta a,
 .contact-line a.v {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -1478,7 +1480,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
 .meta-val a:hover,
 .cert-title a:hover,
 .project-title a:hover,
-.foot a:hover,
+.foot-meta a:hover,
 .contact-line a.v:hover {
   text-decoration-color: currentColor;
 }
@@ -1567,7 +1569,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   .competencies { margin-top: 56px; }
   .section-label { padding-bottom: 20px; }
 
-  .foot {
+  .foot-meta {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
@@ -1821,12 +1823,16 @@ html.snow-off .snow { opacity: 0; }
 }
 
 /* ============== PLINKO ============== */
-/* After the footer. Bottom padding keeps the replay control above the
-   fixed ask chip and theme buttons. */
+/* Inside the footer, under the copyright line. Bottom padding keeps the
+   replay control above the fixed ask chip and theme buttons. */
 .plinko {
-  padding: 28px var(--pad) calc(112px + env(safe-area-inset-bottom, 0px));
-  max-width: var(--maxw);
-  margin: 0 auto;
+  margin-top: 28px;
+  padding: 0 0 calc(72px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--ff-body);
+  font-size: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
 }
 .plinko-board {
   display: grid;
@@ -1919,7 +1925,7 @@ html.snow-off .snow { opacity: 0; }
   pointer-events: none;
 }
 @media (max-width: 640px) {
-  .plinko { padding-top: 20px; }
+  .plinko { margin-top: 20px; }
   .plinko-slot-label { letter-spacing: 0.02em; }
 }
 /* The iOS tilt prompt sits centered, 80px up. Keep replay above it. */

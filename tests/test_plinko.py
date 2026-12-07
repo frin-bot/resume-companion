@@ -9,11 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _section(html: str) -> str:
-    match = re.search(r'<section class="plinko"[\s\S]*?</section>', html)
-    if not match:
-        raise AssertionError("plinko section missing")
-    return match.group(0)
+def _footer(html: str) -> str:
+    start = html.find('<footer class="foot">')
+    end = html.find("</footer>", start)
+    if start < 0 or end < 0:
+        raise AssertionError("footer missing")
+    return html[start:end]
 
 
 class PlinkoTests(unittest.TestCase):
@@ -22,15 +23,14 @@ class PlinkoTests(unittest.TestCase):
         cls.html = (ROOT / "index.html").read_text()
         cls.css = (ROOT / "styles.css").read_text()
         cls.js = (ROOT / "app.js").read_text()
-        cls.section = _section(cls.html)
+        cls.section = _footer(cls.html)
 
-    def test_board_follows_the_footer(self):
-        foot = self.html.find('class="foot"')
-        board = self.html.find('class="plinko"')
-        ask = self.html.find('id="ask-launcher"')
-        self.assertGreater(foot, 0)
-        self.assertLess(foot, board)
-        self.assertLess(board, ask)
+    def test_board_is_inside_the_footer(self):
+        self.assertIn('class="plinko"', self.section)
+        self.assertIn('class="foot-meta"', self.section)
+        self.assertLess(self.section.find("foot-meta"), self.section.find('class="plinko"'))
+        self.assertLess(self.html.find("</footer>"), self.html.find('id="ask-launcher"'))
+        self.assertNotIn("<section", self.section)
 
     def test_prizes_are_existing_links(self):
         prizes = {
