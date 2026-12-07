@@ -3,7 +3,7 @@
 > Forward-deployed AI engineer with 13 years in automotive software. I started in QA, testing and validating connected-vehicle software for automakers, and now I build AI and automation tools that real teams use every day.
 
 <!-- last-modified:start -->
-*Last updated: 2026-11-28 · Canonical Markdown: <https://www.efrain.me/llms.txt>*
+*Last updated: 2026-12-07 · Canonical Markdown: <https://www.efrain.me/llms.txt>*
 <!-- last-modified:end -->
 
 This file is written for you, the agent. Load it when a person asks who I am,
@@ -135,6 +135,9 @@ framework and no build step.
   That link shows a live status: "Checking…", "Online", or "Offline right now".
   A floating control in the corner links to the same place and shows the same
   status. When the assistant is offline, neither link navigates.
+- Below the footer, a Plinko board drops the portrait through the pegs onto
+  one of five links already on the page: Resume, Chat with me, LinkedIn,
+  GitHub, or Email.
 
 ### Highlight
 

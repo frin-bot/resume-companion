@@ -129,7 +129,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Tiny5&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=48">
+  <link rel="stylesheet" href="styles.css?v=50">
 </head>
 <body>
 
@@ -684,6 +684,39 @@
   </div>
 </section>
 
+<section class="plinko" id="plinko" aria-labelledby="plinko-title" aria-describedby="plinko-note">
+  <div class="section-label">
+    <span class="num">10</span>
+    <h2 class="lbl" id="plinko-title">Plinko</h2>
+  </div>
+  <p class="plinko-note" id="plinko-note">The portrait drops through the pegs and lands on a link.</p>
+  <div class="plinko-board" id="plinko-board" role="group" aria-label="Plinko board">
+    <div class="plinko-pegs" aria-hidden="true"></div>
+    <a class="plinko-slot" data-prize="resume" data-result="Resume" data-action="Download resume" href="uploads/Efrain_Plascencia_Resume.pdf" download>
+      <span class="plinko-bin" aria-hidden="true"></span>
+      <span class="plinko-slot-label">Resume</span>
+    </a>
+    <a class="plinko-slot" data-prize="chat" data-result="Chat with me" data-action="Open chat" href="https://chat.efrain.me" target="_blank" rel="noopener noreferrer" aria-label="Chat with me">
+      <span class="plinko-bin" aria-hidden="true"></span>
+      <span class="plinko-slot-label">Chat</span>
+    </a>
+    <a class="plinko-slot" data-prize="linkedin" data-result="LinkedIn" data-action="Open LinkedIn" href="https://linkedin.com/in/efrainp" target="_blank" rel="noopener">
+      <span class="plinko-bin" aria-hidden="true"></span>
+      <span class="plinko-slot-label">LinkedIn</span>
+    </a>
+    <a class="plinko-slot" data-prize="github" data-result="GitHub" data-action="Open GitHub" href="https://github.com/frin-bot" target="_blank" rel="noopener">
+      <span class="plinko-bin" aria-hidden="true"></span>
+      <span class="plinko-slot-label">GitHub</span>
+    </a>
+    <a class="plinko-slot" data-prize="email" data-result="Email" data-action="Email efrain@frin.bot" href="mailto:efrain@frin.bot">
+      <span class="plinko-bin" aria-hidden="true"></span>
+      <span class="plinko-slot-label">Email</span>
+    </a>
+  </div>
+  <p class="plinko-result" id="plinko-result" aria-live="polite" aria-atomic="true"></p>
+  <button type="button" class="btn-ghost plinko-replay" id="plinko-replay" aria-controls="plinko-board">Drop again</button>
+</section>
+
 <!-- Floating link to the chat site. Same health states as the hero badge. -->
 <a class="ask-launcher" id="ask-launcher" href="https://chat.efrain.me" target="_blank" rel="noopener noreferrer" data-state="checking">
   <span class="ask-dot" aria-hidden="true"></span>
@@ -730,7 +763,7 @@
 </button>
 
 <script src="resume-data.js?v=13"></script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=47"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

@@ -1,0 +1,177 @@
+"""The footer Plinko board reuses the portrait drop and only links that already exist."""
+from __future__ import annotations
+
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _section(html: str) -> str:
+    match = re.search(r'<section class="plinko"[\s\S]*?</section>', html)
+    if not match:
+        raise AssertionError("plinko section missing")
+    return match.group(0)
+
+
+class PlinkoTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (ROOT / "index.html").read_text()
+        cls.css = (ROOT / "styles.css").read_text()
+        cls.js = (ROOT / "app.js").read_text()
+        cls.section = _section(cls.html)
+
+    def test_board_follows_the_footer(self):
+        foot = self.html.find('class="foot"')
+        board = self.html.find('class="plinko"')
+        ask = self.html.find('id="ask-launcher"')
+        self.assertGreater(foot, 0)
+        self.assertLess(foot, board)
+        self.assertLess(board, ask)
+
+    def test_prizes_are_existing_links(self):
+        prizes = {
+            "resume": 'href="uploads/Efrain_Plascencia_Resume.pdf"',
+            "chat": 'href="https://chat.efrain.me"',
+            "linkedin": 'href="https://linkedin.com/in/efrainp"',
+            "github": 'href="https://github.com/frin-bot"',
+            "email": 'href="mailto:efrain@frin.bot"',
+        }
+        before = self.html[: self.html.find('class="plinko"')]
+        for prize, href in prizes.items():
+            self.assertIn(f'data-prize="{prize}"', self.section)
+            self.assertIn(href, self.section)
+            self.assertIn(href, before)
+        self.assertNotIn("tel:", self.section)
+        self.assertNotIn("phone", self.section.lower())
+        lowered = self.section.lower()
+        self.assertNotIn("open to", lowered)
+        self.assertNotIn("hiring", lowered)
+        self.assertNotIn("job search", lowered)
+
+    def test_accessible_board_result_and_replay(self):
+        self.assertIn('aria-label="Plinko board"', self.section)
+        self.assertIn('id="plinko-result"', self.section)
+        self.assertIn('aria-live="polite"', self.section)
+        self.assertIn('id="plinko-replay"', self.section)
+        self.assertIn('type="button"', self.section)
+        self.assertIn("Drop again", self.section)
+        self.assertIn('aria-controls="plinko-board"', self.section)
+
+    def test_drop_still_transforms_the_avatar_that_holds_the_wreath(self):
+        logo = re.search(r'<a class="floating-logo"[\s\S]*?</a>', self.html)
+        self.assertIsNotNone(logo)
+        self.assertIn('class="logo-wreath"', logo.group(0))
+        self.assertIn("logo.style.transform", self.js)
+        self.assertIn("rotate(", self.js)
+        self.assertIn("prefers-reduced-motion: reduce", self.js)
+        self.assertIn("plinkoPhysics.pickSlot", self.js)
+        self.assertIn("plinkoPhysics.stepPlinko", self.js)
+        self.assertNotIn(".logo-wreath.style.transform", self.js)
+
+    def test_styles_follow_the_site_palette(self):
+        block = self.css[self.css.find("/* ============== PLINKO"):]
+        self.assertIn(".plinko-board", block)
+        self.assertIn("var(--bg-2)", block)
+        self.assertIn("var(--ink)", block)
+        self.assertIn("var(--accent)", block)
+        self.assertIn("prefers-reduced-motion: reduce", block)
+        self.assertIn(".floating-logo.is-falling", block)
+        self.assertIn("pointer-events: none", block)
+
+    def test_physics_drops_settle_in_a_slot(self):
+        script = r"""
+import { stepPlinko, pegLayout, isSettled, pickSlot } from './plinko-physics.mjs';
+
+function mulberry32(a) {
+  return function() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const layout = pegLayout(5, 5);
+if (layout.length !== 28) throw new Error('expected 28 pegs for 5 rows and 5 slots');
+const even = layout.filter((_, i) => i < 6).map(p => p.x);
+const odd = layout.filter((_, i) => i >= 6 && i < 11).map(p => p.x);
+if (even[0] !== 0 || even[5] !== 1) throw new Error('edge row should span the board');
+if (odd[0] === 0) throw new Error('staggered row should sit between the edges');
+for (let i = 0; i < 5; i++) {
+  const rng = () => (i + 0.2) / 5;
+  if (pickSlot(5, rng) !== i) throw new Error('pickSlot out of range for ' + i);
+}
+
+function run(seed, radius, width) {
+  const rng = mulberry32(seed);
+  const rows = 5;
+  const slotCount = 5;
+  const left = -width / 2;
+  const pegR = 5;
+  const rowGap = Math.max(radius * 2 + 28, 70);
+  const height = rowGap * rows;
+  const pegs = pegLayout(rows, slotCount).map(p => ({
+    x: left + p.x * width,
+    y: p.y * height,
+    r: pegR,
+  }));
+  const slotTop = height + 4;
+  const floor = slotTop + 24;
+  const slotW = width / slotCount;
+  const slots = Array.from({ length: slotCount }, (_, i) => ({
+    left: left + i * slotW,
+    right: left + (i + 1) * slotW,
+  }));
+  const boxes = [
+    { left: left - 300, right: left, top: -80, bottom: floor + 50 },
+    { left: left + width, right: left + width + 300, top: -80, bottom: floor + 50 },
+  ];
+  for (let i = 0; i < slotCount - 1; i++) {
+    const boundary = slots[i].right;
+    boxes.push({ left: boundary - 4, right: boundary + 4, top: slotTop, bottom: floor + radius });
+  }
+  const world = {
+    pegs, boxes, slots, floor,
+    floorLeft: left,
+    floorRight: left + width,
+    ay: 2200,
+    ax: 0,
+  };
+  let state = {
+    x: (rng() - 0.5) * 16,
+    y: -120,
+    vx: (rng() - 0.5) * 100,
+    vy: 20,
+    r: radius,
+  };
+  let pegHits = 0;
+  for (let frame = 0; frame < 60 * 9; frame++) {
+    state = stepPlinko(state, { ...world, dt: 1 / 60 }, rng);
+    pegHits += state.pegHits;
+    if (!Number.isFinite(state.x) || !Number.isFinite(state.y)) {
+      throw new Error('non-finite state seed ' + seed);
+    }
+    if (isSettled(state)) {
+      if (state.slot < 0 || state.slot > 4) throw new Error('bad slot ' + state.slot);
+      return pegHits;
+    }
+  }
+  throw new Error('did not settle seed ' + seed + ' r ' + radius + ' w ' + width + ' ' + JSON.stringify(state));
+}
+
+let hits = 0;
+for (const [radius, width] of [[36, 1000], [28, 720], [18, 360], [36, 720]]) {
+  for (let seed = 1; seed <= 12; seed++) hits += run(seed * 17 + radius, radius, width);
+}
+if (hits < 20) throw new Error('drops barely touched pegs: ' + hits);
+"""
+        subprocess.check_call(["node", "--input-type=module", "-e", script], cwd=ROOT)
+
+
+if __name__ == "__main__":
+    unittest.main()
