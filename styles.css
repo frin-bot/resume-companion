@@ -101,11 +101,16 @@ html.snow-off .floating-logo .logo-wreath {
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
-  transition: none;
+  transition:
+    opacity 360ms ease,
+    transform 360ms ease,
+    visibility 0s linear 360ms;
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-logo .logo-wreath,
-  html.snow-off .floating-logo .logo-wreath {
+  html.snow-off .floating-logo .logo-wreath,
+  .floating-logo.is-falling .logo-wreath,
+  .floating-logo.is-landed .logo-wreath {
     transition: none;
   }
 }
@@ -1936,6 +1941,8 @@ html.snow-off .snow { opacity: 0; }
 .plinko-result {
   min-height: 1.5em;
   margin: 16px 0 14px;
+  opacity: 0;
+  transition: opacity 320ms ease;
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
@@ -1946,6 +1953,7 @@ html.snow-off .snow { opacity: 0; }
   text-transform: uppercase;
   color: var(--ink-2);
 }
+.plinko-result.is-shown { opacity: 1; }
 .plinko-result a {
   color: var(--accent);
   text-decoration: underline;
@@ -1961,6 +1969,9 @@ html.snow-off .snow { opacity: 0; }
 .floating-logo.is-landed {
   pointer-events: none;
 }
+.floating-logo.is-impact {
+  filter: brightness(1.85);
+}
 @media (max-width: 640px) {
   .plinko { margin-top: 20px; }
   .plinko-slot-label { letter-spacing: 0.02em; }
@@ -1973,10 +1984,13 @@ html.snow-off .snow { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .plinko-slot,
+  .plinko-result,
   .plinko-result a,
   .plinko-replay,
   .floating-logo.is-falling,
-  .floating-logo.is-landed {
+  .floating-logo.is-landed,
+  .floating-logo.is-impact {
     transition: none;
+    filter: none;
   }
 }

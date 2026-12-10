@@ -254,6 +254,7 @@ export function stepPlinko(ball, world, rng = Math.random) {
   const steps = Math.max(1, Math.min(6, Math.ceil((speedEstimate * dt) / maxStep) || 1));
   const sub = dt / steps;
   let pegHits = 0;
+  let hardHit = false;
   let onFloor = false;
 
   for (let s = 0; s < steps; s++) {
@@ -279,6 +280,7 @@ export function stepPlinko(ball, world, rng = Math.random) {
           rng,
         );
         if (!hit) continue;
+        if (Math.hypot(vx, vy) > 480) hardHit = true;
         // A peg that would shove the portrait through a side wall is a wedge.
         // Stay inside and keep a little inward speed so it can slide down.
         if (hit.x < minX || hit.x > maxX) {
@@ -299,6 +301,7 @@ export function stepPlinko(ball, world, rng = Math.random) {
       for (const vertices of world.polygons) {
         const hit = resolvePolygon({ x, y, vx, vy, r }, vertices, limits.pentagonRestitution);
         if (!hit) continue;
+        if (Math.hypot(vx, vy) > 480) hardHit = true;
         x = hit.x;
         y = hit.y;
         vx = hit.vx;
@@ -343,7 +346,7 @@ export function stepPlinko(ball, world, rng = Math.random) {
   }
 
   const slot = slotIndex(x, world.slots || []);
-  return { x, y, vx, vy, r, pegHits, onFloor, slot };
+  return { x, y, vx, vy, r, pegHits, hardHit, onFloor, slot };
 }
 
 export function isSettled(state, limits = PLINKO) {

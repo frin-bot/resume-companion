@@ -1326,6 +1326,8 @@ function initLogoEasterEgg(plinkoPhysics) {
   let landedIndex = -1;
   let plinkoScale = 1;
   let lockScrollReset = false;
+  let hitstopUntil = 0;
+  let coyoteTimer = 0;
 
   let gamma = 0;
   let tiltActive = false;
@@ -1504,10 +1506,22 @@ function initLogoEasterEgg(plinkoPhysics) {
     const result = document.getElementById('plinko-result');
     if (!result) return;
     result.replaceChildren();
-    if (!text) return;
+    if (!text) {
+      result.classList.remove('is-shown');
+      return;
+    }
     const span = document.createElement('span');
     span.textContent = text;
     result.appendChild(span);
+    result.classList.add('is-shown');
+  }
+
+  let impactTimer = 0;
+  function impactFrame() {
+    if (reduceMotion()) return;
+    logo.classList.add('is-impact');
+    clearTimeout(impactTimer);
+    impactTimer = setTimeout(() => logo.classList.remove('is-impact'), 70);
   }
 
   function clearPrizeVisual() {
@@ -1685,6 +1699,7 @@ function initLogoEasterEgg(plinkoPhysics) {
     });
     logo.classList.remove('is-falling');
     logo.classList.add('is-landed');
+    impactFrame();
     const result = document.getElementById('plinko-result');
     if (!result) return;
     const name = slot.dataset.result || 'a link';
@@ -1693,6 +1708,7 @@ function initLogoEasterEgg(plinkoPhysics) {
     const lead = document.createElement('span');
     lead.textContent = `Landed on ${name}.`;
     result.appendChild(lead);
+    result.classList.add('is-shown');
     const href = slot.getAttribute('href');
     if (href) {
       const link = document.createElement('a');
@@ -1777,6 +1793,10 @@ function initLogoEasterEgg(plinkoPhysics) {
       if (!running) return;
       const dt = Math.min((now - last) / 1000, 0.032);
       last = now;
+      if (hitstopUntil > now) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
       const world = usePlinko ? measurePlinkoWorld() : null;
       if (world) {
         let ax = 0, ay = GRAVITY;
@@ -1799,6 +1819,7 @@ function initLogoEasterEgg(plinkoPhysics) {
           else if (x > rightWall) { x = rightWall; vx = -Math.abs(vx) * WALL_DAMP; }
         }
         if (next.pegHits > 0) setFace(FACE_LAUGHING);
+        if (next.hardHit && !reduceMotion() && now - hitstopUntil > 80) hitstopUntil = now + 42;
         angle += ((vx * dt) / world.radius) * (180 / Math.PI);
         applyTransform();
         const timedOut = now - startedAt > 8500;
@@ -1912,8 +1933,15 @@ function initLogoEasterEgg(plinkoPhysics) {
     rafId = requestAnimationFrame(tick);
   }
 
+  function clearCoyote() {
+    if (!coyoteTimer) return;
+    clearTimeout(coyoteTimer);
+    coyoteTimer = 0;
+  }
+
   function stopAnim() {
     running = false;
+    clearCoyote();
     prizeLocked = false;
     landedIndex = -1;
     if (rafId) cancelAnimationFrame(rafId);
@@ -1942,11 +1970,22 @@ function initLogoEasterEgg(plinkoPhysics) {
     const docHeight = document.documentElement.scrollHeight;
     const atBottom = scrollBottom >= docHeight - 4;
     if (atBottom && !fallen) {
+      clearCoyote();
       fallen = true;
       startAnim(true);
-    } else if (!atBottom && fallen) {
-      fallen = false;
-      stopAnim();
+    } else if (atBottom && fallen) {
+      clearCoyote();
+    } else if (!atBottom && fallen && !coyoteTimer) {
+      // A short grace period, so a tiny scroll does not yank the portrait home.
+      const wait = reduceMotion() ? 0 : 160;
+      coyoteTimer = setTimeout(() => {
+        coyoteTimer = 0;
+        const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+        if (!bottom && fallen) {
+          fallen = false;
+          stopAnim();
+        }
+      }, wait);
     }
   };
   window.addEventListener('scroll', check, { passive: true });
@@ -2400,7 +2439,7 @@ function syncAskWidget(state, label) {
 document.addEventListener('DOMContentLoaded', async () => {
   let plinkoPhysics = null;
   try {
-    plinkoPhysics = await import('./plinko-physics.mjs?v=2');
+    plinkoPhysics = await import('./plinko-physics.mjs?v=3');
   } catch (_) {}
   initThemeToggle();
   initSnow();
