@@ -77,6 +77,9 @@ class PlinkoTests(unittest.TestCase):
         self.assertIn("plinkoPhysics.pickSlot", self.js)
         self.assertIn("plinkoPhysics.stepPlinko", self.js)
         self.assertNotIn(".logo-wreath.style.transform", self.js)
+        self.assertIn("face: FACE_SLEEP", self.js)
+        self.assertIn(".floating-logo.is-falling .logo-wreath", self.css)
+        self.assertIn(".floating-logo.is-landed .logo-wreath", self.css)
 
     def test_styles_follow_the_site_palette(self):
         block = self.css[self.css.find("/* ============== PLINKO"):]

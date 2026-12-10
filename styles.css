@@ -94,6 +94,15 @@ html.snow-off .floating-logo .logo-wreath {
     transform 360ms ease,
     visibility 0s linear 360ms;
 }
+/* Hide the wreath for the drop. Removing these classes at the top lets it
+   return when the holiday theme is on. */
+.floating-logo.is-falling .logo-wreath,
+.floating-logo.is-landed .logo-wreath {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(0.88);
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .floating-logo .logo-wreath,
   html.snow-off .floating-logo .logo-wreath {

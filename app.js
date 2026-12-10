@@ -1753,7 +1753,7 @@ function initLogoEasterEgg(plinkoPhysics) {
       if (world) {
         fallen = true;
         const index = plinkoPhysics.pickSlot(world.slots.length, Math.random);
-        parkInSlot(index, world, { announce: true, face: FACE_STANDARD });
+        parkInSlot(index, world, { announce: true, face: FACE_SLEEP });
         return;
       }
     }
@@ -1805,7 +1805,7 @@ function initLogoEasterEgg(plinkoPhysics) {
         if (plinkoPhysics.isSettled(next) || timedOut) {
           const index = next.slot >= 0 ? next.slot : 0;
           const fresh = measurePlinkoWorld() || world;
-          parkInSlot(index, fresh, { announce: true, face: FACE_LAUGHING, keepAngle: true });
+          parkInSlot(index, fresh, { announce: true, face: FACE_SLEEP, keepAngle: true });
           return;
         }
         rafId = requestAnimationFrame(tick);
