@@ -82,7 +82,7 @@ class PlinkoTests(unittest.TestCase):
         block = self.css[self.css.find("/* ============== PLINKO"):]
         self.assertIn(".plinko-board", block)
         self.assertIn(".plinko-pentagon", block)
-        self.assertIn("fill: none", block)
+        self.assertIn("fill: var(--bg-2)", block)
         self.assertIn("stroke: currentColor", block)
         self.assertIn("var(--bg-2)", block)
         self.assertIn("var(--ink)", block)

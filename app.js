@@ -1534,7 +1534,13 @@ function initLogoEasterEgg(plinkoPhysics) {
     const maxDiameter = Math.max(28, slotWidth / 2 - pegD - 8);
     plinkoScale = clamp(maxDiameter / 72, 0.38, 1);
     const ball = 72 * plinkoScale;
-    const slotH = Math.round(ball + 28 * plinkoScale + 46);
+    const slotWidthForFunnel = slotEls[0].getBoundingClientRect().width;
+    const chute = ball + Math.max(8, ball * 0.16);
+    let pentW = slotWidthForFunnel - chute;
+    if (pentW < 14) pentW = Math.max(12, slotWidthForFunnel * 0.36);
+    const pentH = Math.round(Math.max(36, Math.min(pentW * 0.9, 96)));
+    // Room under the pentagons for the portrait to sit in the middle of the prize.
+    const slotH = Math.round(pentH + ball + 28 * plinkoScale + 56);
     for (const slot of slotEls) slot.style.minHeight = `${slotH}px`;
     let rows = window.innerHeight >= 960 ? 6 : window.innerHeight >= 740 ? 5 : 4;
     let gap = ball + 22;
@@ -1553,24 +1559,22 @@ function initLogoEasterEgg(plinkoPhysics) {
       el.style.top = `${12 + peg.y * 76}%`;
       pegLayer.appendChild(el);
     }
-    layoutFunnels(slotEls, ball, pegLayer);
+    layoutFunnels(slotEls, ball, pegLayer, pentH);
   }
 
   // Point-up pentagon outlines on every slot boundary, inside the prize
   // row and above the labels. The gap between them is just wider than the
   // portrait, so a bounce off the roof ends in the middle of a prize.
-  function layoutFunnels(slotEls, ball, pegLayer) {
+  function layoutFunnels(slotEls, ball, pegLayer, pentH) {
     const funnels = document.querySelector('#plinko .plinko-funnels');
-    if (!funnels) return;
+    const board = document.getElementById('plinko-board');
+    if (!funnels || !board) return;
     const slotWidth = slotEls[0].getBoundingClientRect().width;
-    const label = slotEls[0].querySelector('.plinko-slot-label');
-    const labelH = label ? label.offsetHeight : 32;
-    const room = Math.max(24, slotEls[0].offsetHeight - labelH - 8);
     const chute = ball + Math.max(8, ball * 0.16);
     let pentW = slotWidth - chute;
     if (pentW < 14) pentW = Math.max(12, slotWidth * 0.36);
-    const pentH = Math.round(Math.min(room, Math.max(32, pentW * 0.95)));
     const width = pegLayer.clientWidth || funnels.clientWidth || 1;
+    board.style.setProperty('--funnel-h', `${pentH}px`);
     funnels.style.top = `${pegLayer.offsetHeight}px`;
     funnels.style.height = `${pentH}px`;
     funnels.setAttribute('viewBox', `0 0 ${width} ${pentH}`);
@@ -1616,9 +1620,6 @@ function initLogoEasterEgg(plinkoPhysics) {
       return label ? label.getBoundingClientRect().top : slotRects[i].bottom - 28;
     });
     const labelTop = Math.min(...labelTops);
-    // Leave room for the wreath, which hangs past the circle and shares this transform.
-    const decor = 28 * (plinkoScale || 1);
-    const floor = (labelTop - decor - radius) - baseCy;
     const slots = slotRects.map(rect => ({
       left: rect.left - baseCx,
       right: rect.right - baseCx,
@@ -1629,10 +1630,7 @@ function initLogoEasterEgg(plinkoPhysics) {
     const boardRight = boardRect.right - baseCx;
     const pegTop = pegRect.top - baseCy;
     const slotTop = Math.min(...slotRects.map(rect => rect.top)) - baseCy;
-    const boxes = [
-      { left: boardLeft - 320, right: boardLeft, top: pegTop - 20, bottom: floor + radius + 16 },
-      { left: boardRight, right: boardRight + 320, top: pegTop - 20, bottom: floor + radius + 16 },
-    ];
+    const boxes = [];
     const polygons = [...document.querySelectorAll('#plinko .plinko-pentagon')].map(el => {
       const rect = el.getBoundingClientRect();
       return plinkoPhysics.funnelPentagon({
@@ -1645,6 +1643,18 @@ function initLogoEasterEgg(plinkoPhysics) {
     const pentagonBottom = polygons.length
       ? Math.max(...polygons.map(verts => Math.max(...verts.map(v => v.y))))
       : slotTop;
+    // Rest in the middle of the open prize area, under the pentagons and
+    // above the names. The wreath hangs past the circle, so keep that clear
+    // of the label.
+    const wreath = 18 * (plinkoScale || 1);
+    const openMid = (pentagonBottom + (labelTop - baseCy)) / 2;
+    const maxCenter = (labelTop - baseCy) - radius - wreath - 4;
+    const minCenter = pentagonBottom + radius * 0.2;
+    const floor = Math.min(maxCenter, Math.max(minCenter, openMid));
+    boxes.push(
+      { left: boardLeft - 320, right: boardLeft, top: pegTop - 20, bottom: floor + radius + 16 },
+      { left: boardRight, right: boardRight + 320, top: pegTop - 20, bottom: floor + radius + 16 },
+    );
     for (let i = 0; i < slots.length - 1; i++) {
       const boundary = (slots[i].right + slots[i + 1].left) / 2;
       boxes.push({

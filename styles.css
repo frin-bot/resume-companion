@@ -1857,7 +1857,7 @@ html.snow-off .snow { opacity: 0; }
   overflow: visible;
 }
 .plinko-pentagon {
-  fill: none;
+  fill: var(--bg-2);
   stroke: currentColor;
   stroke-width: 2.5;
   stroke-linejoin: round;
@@ -1879,17 +1879,24 @@ html.snow-off .snow { opacity: 0; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .plinko-slot {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
   min-height: 120px;
   color: inherit;
-  border-top: 1px solid var(--rule);
   background: transparent;
 }
-.plinko-slot + .plinko-slot {
-  box-shadow: inset 1px 0 0 var(--rule);
+.plinko-slot + .plinko-slot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--funnel-h, 0px);
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+  z-index: 1;
 }
 .plinko-bin { flex: 1 1 auto; min-height: 48px; }
 .plinko-slot-label {
