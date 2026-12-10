@@ -1669,7 +1669,50 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
     /* The page is the only scroller. A finger on the card pans the document. */
     touch-action: pan-y;
   }
-  .card-bullet-window { overflow: hidden; }
+  /* Soften a line that is sliding out of the card. The fades only reach
+     full strength once text is actually clipped, so a role that fits
+     stays sharp. Color tracks the card fill in both themes. */
+  .exp-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: var(--bullet-fade-bottom, 0);
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--bg) 55%, transparent) 38%,
+      color-mix(in srgb, var(--bg) 92%, transparent) 72%,
+      var(--bg) 100%
+    );
+  }
+  .card-bullet-window {
+    position: relative;
+    overflow: hidden;
+  }
+  .card-bullet-window::before,
+  .card-promo-bodies::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 32px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: var(--bullet-fade-top, 0);
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 92%, transparent) 28%,
+      color-mix(in srgb, var(--bg) 55%, transparent) 62%,
+      transparent 100%
+    );
+  }
   .card-drag-handle { display: none; }
   .card-title { font-size: clamp(22px, 5.5vw, 30px); }
   .card-logo { width: 36px; height: 36px; margin-bottom: 10px; }

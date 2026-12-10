@@ -765,15 +765,23 @@ function applyPromo(cardEl, phase) {
 // On a phone, page progress slides the active bullet list through the card.
 // The title stays put. Shift is 0 until the card is readable, and the last
 // line is in view when the hold ends and the map is allowed to leave.
+// Edge fades track clipped text so a line leaving the window dissolves
+// instead of ending on a hard cut. A line that fits stays fully opaque.
 function applyBulletShift(cardEl, item, subProg, phase) {
   const lists = [...cardEl.querySelectorAll('.card-bullets')];
   if (!isMobileTimeline()) {
     lists.forEach(el => { el.style.transform = ''; });
+    cardEl.style.removeProperty('--bullet-fade-top');
+    cardEl.style.removeProperty('--bullet-fade-bottom');
     return;
   }
   if (cardEl.scrollTop) cardEl.scrollTop = 0;
   const idx = TIMELINE.indexOf(item);
   const overflows = (state.roleOverflow && state.roleOverflow[idx]) || [];
+  // Pixels of clipped text before an edge fade reaches full strength.
+  const fadeRamp = 24;
+  let fadeTop = 0;
+  let fadeBottom = 0;
   lists.forEach((el, i) => {
     const overflow = overflows[i] || 0;
     const active = phase ? i === phase.idx : i === 0;
@@ -785,7 +793,22 @@ function applyBulletShift(cardEl, item, subProg, phase) {
       shift = -overflow * t;
     }
     el.style.transform = shift ? `translateY(${Math.round(shift)}px)` : '';
+    if (!active) return;
+    const hiddenAbove = -shift;
+    const hiddenBelow = overflow + shift;
+    fadeTop = clamp(hiddenAbove / fadeRamp, 0, 1);
+    fadeBottom = clamp(hiddenBelow / fadeRamp, 0, 1);
+    // During a promotion crossfade the incoming role starts at the top,
+    // unclipped, so the fades follow the text that's actually on screen.
+    if (phase && phase.in > 0) {
+      const nextOverflow = overflows[i + 1] || 0;
+      const nextBottom = clamp(nextOverflow / fadeRamp, 0, 1);
+      fadeTop *= 1 - phase.in;
+      fadeBottom = fadeBottom * (1 - phase.in) + nextBottom * phase.in;
+    }
   });
+  cardEl.style.setProperty('--bullet-fade-top', fadeTop.toFixed(3));
+  cardEl.style.setProperty('--bullet-fade-bottom', fadeBottom.toFixed(3));
 }
 
 function updateScene() {
