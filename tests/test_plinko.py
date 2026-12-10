@@ -27,6 +27,7 @@ class PlinkoTests(unittest.TestCase):
 
     def test_board_is_inside_the_footer(self):
         self.assertIn('class="plinko"', self.section)
+        self.assertIn('class="plinko-funnels"', self.section)
         self.assertIn('class="foot-meta"', self.section)
         self.assertLess(self.section.find("foot-meta"), self.section.find('class="plinko"'))
         self.assertLess(self.html.find("</footer>"), self.html.find('id="ask-launcher"'))
@@ -80,6 +81,7 @@ class PlinkoTests(unittest.TestCase):
     def test_styles_follow_the_site_palette(self):
         block = self.css[self.css.find("/* ============== PLINKO"):]
         self.assertIn(".plinko-board", block)
+        self.assertIn(".plinko-pentagon", block)
         self.assertIn("var(--bg-2)", block)
         self.assertIn("var(--ink)", block)
         self.assertIn("var(--accent)", block)
@@ -89,7 +91,7 @@ class PlinkoTests(unittest.TestCase):
 
     def test_physics_drops_settle_in_a_slot(self):
         script = r"""
-import { stepPlinko, pegLayout, isSettled, pickSlot } from './plinko-physics.mjs';
+import { stepPlinko, pegLayout, isSettled, pickSlot, funnelPentagon, resolvePolygon } from './plinko-physics.mjs';
 
 function mulberry32(a) {
   return function() {
@@ -174,6 +176,70 @@ for (const [radius, width] of [[36, 1000], [28, 720], [18, 360], [36, 720]]) {
   for (let seed = 1; seed <= 12; seed++) hits += run(seed * 17 + radius, radius, width);
 }
 if (hits < 20) throw new Error('drops barely touched pegs: ' + hits);
+
+const pentagon = funnelPentagon({ left: -30, top: 0, width: 60, height: 70 });
+if (pentagon.length !== 5) throw new Error('funnel should be a pentagon');
+const dropped = resolvePolygon(
+  { x: 2, y: 6, vx: 0, vy: 400, r: 16 },
+  pentagon,
+  0.62,
+);
+if (!dropped) throw new Error('portrait should hit the pentagon point');
+if (Math.abs(dropped.vx) < 20) throw new Error('pentagon hit should bounce sideways, vx=' + dropped.vx);
+
+function funnelDrop(seed) {
+  const rng = mulberry32(seed);
+  const width = 860;
+  const left = -width / 2;
+  const radius = 30;
+  const slotCount = 5;
+  const slotW = width / slotCount;
+  const pentW = slotW - (radius * 2 + 12);
+  const pentH = pentW * 1.15;
+  const slots = Array.from({ length: slotCount }, (_, i) => ({
+    left: left + i * slotW,
+    right: left + (i + 1) * slotW,
+  }));
+  const polygons = [];
+  for (let i = 0; i <= slotCount; i++) {
+    const cx = left + i * slotW;
+    polygons.push(funnelPentagon({
+      left: cx - pentW / 2,
+      top: 80,
+      width: pentW,
+      height: pentH,
+    }));
+  }
+  const floor = 80 + pentH + 40;
+  const world = {
+    pegs: [],
+    polygons,
+    boxes: [
+      { left: left - 200, right: left, top: -40, bottom: floor + 20 },
+      { left: left + width, right: left + width + 200, top: -40, bottom: floor + 20 },
+    ],
+    slots,
+    floor,
+    floorLeft: left,
+    floorRight: left + width,
+    ay: 2200,
+    ax: 0,
+  };
+  let state = { x: (rng() - 0.5) * width * 0.7, y: -80, vx: (rng() - 0.5) * 160, vy: 80, r: radius };
+  for (let frame = 0; frame < 60 * 8; frame++) {
+    state = stepPlinko(state, { ...world, dt: 1 / 60 }, rng);
+    if (isSettled(state)) {
+      const slot = slots[state.slot];
+      const cx = (slot.left + slot.right) / 2;
+      if (Math.abs(state.x - cx) > radius) {
+        throw new Error('landed off center seed ' + seed + ' dx ' + (state.x - cx));
+      }
+      return;
+    }
+  }
+  throw new Error('funnel drop did not settle seed ' + seed);
+}
+for (let seed = 1; seed <= 16; seed++) funnelDrop(seed * 13);
 """
         subprocess.check_call(["node", "--input-type=module", "-e", script], cwd=ROOT)
 

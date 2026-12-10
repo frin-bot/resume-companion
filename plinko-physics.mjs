@@ -10,7 +10,26 @@ export const PLINKO = {
   settleVx: 18,
   settleVy: 24,
   pegJitter: 110,
+  pentagonRestitution: 0.62,
 };
+
+// Point-up house pentagon. `rect` is the element's box in ball space.
+// The roof narrows the mouth of each prize so the portrait is bounced
+// toward the middle of the slot.
+export function funnelPentagon(rect) {
+  const x0 = rect.left;
+  const y0 = rect.top;
+  const w = rect.width;
+  const h = rect.height;
+  const roof = y0 + h * 0.42;
+  return [
+    { x: x0 + w * 0.5, y: y0 },
+    { x: x0 + w, y: roof },
+    { x: x0 + w, y: y0 + h },
+    { x: x0, y: y0 + h },
+    { x: x0, y: roof },
+  ];
+}
 
 export function pegLayout(rows, slotCount) {
   const pegs = [];
@@ -130,6 +149,96 @@ function resolveAabb(ball, box, restitution) {
   return { x, y, vx, vy };
 }
 
+function closestOnSegment(px, py, ax, ay, bx, by) {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const ab2 = abx * abx + aby * aby || 1;
+  let t = ((px - ax) * abx + (py - ay) * aby) / ab2;
+  t = Math.max(0, Math.min(1, t));
+  return { x: ax + abx * t, y: ay + aby * t };
+}
+
+// Circle against a convex polygon. Separates along the outward normal and
+// reflects velocity so a hit on a pentagon roof bounces the portrait aside.
+export function resolvePolygon(ball, vertices, restitution) {
+  const n = vertices.length;
+  if (n < 3) return null;
+  let cx = 0;
+  let cy = 0;
+  for (const v of vertices) {
+    cx += v.x;
+    cy += v.y;
+  }
+  cx /= n;
+  cy /= n;
+
+  let inside = false;
+  let bestDist = Infinity;
+  let qx = ball.x;
+  let qy = ball.y;
+  let nx = 0;
+  let ny = -1;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const a = vertices[j];
+    const b = vertices[i];
+    const crosses = (a.y > ball.y) !== (b.y > ball.y);
+    if (crosses) {
+      const xCross = ((b.x - a.x) * (ball.y - a.y)) / ((b.y - a.y) || 1e-9) + a.x;
+      if (ball.x < xCross) inside = !inside;
+    }
+    const q = closestOnSegment(ball.x, ball.y, a.x, a.y, b.x, b.y);
+    const dist = Math.hypot(ball.x - q.x, ball.y - q.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      qx = q.x;
+      qy = q.y;
+      let enx = b.y - a.y;
+      let eny = a.x - b.x;
+      const elen = Math.hypot(enx, eny) || 1;
+      enx /= elen;
+      eny /= elen;
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      if ((midX - cx) * enx + (midY - cy) * eny < 0) {
+        enx = -enx;
+        eny = -eny;
+      }
+      nx = enx;
+      ny = eny;
+    }
+  }
+
+  if (!inside && bestDist >= ball.r) return null;
+
+  let outX;
+  let outY;
+  let overlap;
+  if (inside || bestDist < 0.001) {
+    outX = nx;
+    outY = ny;
+    overlap = ball.r + bestDist;
+  } else {
+    outX = (ball.x - qx) / bestDist;
+    outY = (ball.y - qy) / bestDist;
+    overlap = ball.r - bestDist;
+  }
+  let x = ball.x + outX * overlap;
+  let y = ball.y + outY * overlap;
+  let vx = ball.vx;
+  let vy = ball.vy;
+  const vDotN = vx * outX + vy * outY;
+  if (vDotN < 0) {
+    const j = (1 + restitution) * vDotN;
+    vx -= j * outX;
+    vy -= j * outY;
+  }
+  // Sitting on the point gets pushed toward the nearer open side.
+  if (ny < -0.55 && Math.abs(vx) < 50 && Math.abs(vy) < 90) {
+    vx += (ball.x >= cx ? 1 : -1) * 140;
+  }
+  return { x, y, vx, vy };
+}
+
 // One animation frame. `world.dt` is seconds. Returns the next ball plus
 // pegHits, onFloor, and the slot index under the portrait.
 export function stepPlinko(ball, world, rng = Math.random) {
@@ -183,6 +292,17 @@ export function stepPlinko(ball, world, rng = Math.random) {
         vx = hit.vx;
         vy = hit.vy;
         pegHits += 1;
+      }
+    }
+
+    if (world.polygons) {
+      for (const vertices of world.polygons) {
+        const hit = resolvePolygon({ x, y, vx, vy, r }, vertices, limits.pentagonRestitution);
+        if (!hit) continue;
+        x = hit.x;
+        y = hit.y;
+        vx = hit.vx;
+        vy = hit.vy;
       }
     }
 

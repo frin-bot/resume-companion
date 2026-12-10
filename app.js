@@ -1553,6 +1553,31 @@ function initLogoEasterEgg(plinkoPhysics) {
       el.style.top = `${12 + peg.y * 76}%`;
       pegLayer.appendChild(el);
     }
+    layoutFunnels(slotEls, ball, pegLayer);
+  }
+
+  // Point-up pentagons on every slot boundary. The gap between them is
+  // just wider than the portrait, so a bounce off the roof ends in the
+  // middle of a prize.
+  function layoutFunnels(slotEls, ball, pegLayer) {
+    const funnels = document.querySelector('#plinko .plinko-funnels');
+    if (!funnels) return;
+    const slotWidth = slotEls[0].getBoundingClientRect().width;
+    const chute = ball + Math.max(8, ball * 0.16);
+    let pentW = slotWidth - chute;
+    if (pentW < 14) pentW = Math.max(12, slotWidth * 0.36);
+    const pentH = Math.round(Math.max(36, pentW * 1.15));
+    funnels.style.top = `${Math.max(0, pegLayer.offsetHeight - pentH)}px`;
+    funnels.style.height = `${pentH}px`;
+    funnels.replaceChildren();
+    const count = slotEls.length;
+    for (let i = 0; i <= count; i++) {
+      const el = document.createElement('span');
+      el.className = 'plinko-pentagon';
+      el.style.left = `${(i / count) * 100}%`;
+      el.style.setProperty('--pentagon-w', `${Math.round(pentW)}px`);
+      funnels.appendChild(el);
+    }
   }
 
   function measurePlinkoWorld() {
@@ -1593,18 +1618,31 @@ function initLogoEasterEgg(plinkoPhysics) {
       { left: boardLeft - 320, right: boardLeft, top: pegTop - 20, bottom: floor + radius + 16 },
       { left: boardRight, right: boardRight + 320, top: pegTop - 20, bottom: floor + radius + 16 },
     ];
+    const polygons = [...document.querySelectorAll('#plinko .plinko-pentagon')].map(el => {
+      const rect = el.getBoundingClientRect();
+      return plinkoPhysics.funnelPentagon({
+        left: rect.left - baseCx,
+        top: rect.top - baseCy,
+        width: rect.width,
+        height: rect.height,
+      });
+    });
+    const pentagonBottom = polygons.length
+      ? Math.max(...polygons.map(verts => Math.max(...verts.map(v => v.y))))
+      : slotTop;
     for (let i = 0; i < slots.length - 1; i++) {
       const boundary = (slots[i].right + slots[i + 1].left) / 2;
       boxes.push({
         left: boundary - 4,
         right: boundary + 4,
-        top: slotTop,
+        top: Math.max(slotTop, pentagonBottom - 2),
         bottom: floor + radius + 6,
       });
     }
     return {
       pegs,
       boxes,
+      polygons,
       slots,
       radius,
       floor,
@@ -1736,7 +1774,7 @@ function initLogoEasterEgg(plinkoPhysics) {
         }
         const next = plinkoPhysics.stepPlinko(
           { x, y, vx, vy, r: world.radius },
-          { dt, ax, ay, pegs: world.pegs, boxes: world.boxes, slots: world.slots, floor: world.floor, floorLeft: world.floorLeft, floorRight: world.floorRight },
+          { dt, ax, ay, pegs: world.pegs, boxes: world.boxes, polygons: world.polygons, slots: world.slots, floor: world.floor, floorLeft: world.floorLeft, floorRight: world.floorRight },
           Math.random,
         );
         x = next.x;
@@ -2349,7 +2387,7 @@ function syncAskWidget(state, label) {
 document.addEventListener('DOMContentLoaded', async () => {
   let plinkoPhysics = null;
   try {
-    plinkoPhysics = await import('./plinko-physics.mjs?v=1');
+    plinkoPhysics = await import('./plinko-physics.mjs?v=2');
   } catch (_) {}
   initThemeToggle();
   initSnow();

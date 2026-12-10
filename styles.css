@@ -1835,6 +1835,7 @@ html.snow-off .snow { opacity: 0; }
   color: var(--ink);
 }
 .plinko-board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   width: min(860px, 100%);
@@ -1843,6 +1844,22 @@ html.snow-off .snow { opacity: 0; }
   border-radius: 16px;
   background: var(--bg-2);
   overflow: hidden;
+}
+.plinko-funnels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.plinko-pentagon {
+  position: absolute;
+  bottom: 0;
+  width: var(--pentagon-w, 48px);
+  height: 100%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%);
 }
 .plinko-pegs {
   position: relative;
