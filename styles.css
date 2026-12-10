@@ -94,9 +94,23 @@ html.snow-off .floating-logo .logo-wreath {
     transform 360ms ease,
     visibility 0s linear 360ms;
 }
+/* Hide the wreath for the drop. Removing these classes at the top lets it
+   return when the holiday theme is on. */
+.floating-logo.is-falling .logo-wreath,
+.floating-logo.is-landed .logo-wreath {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(0.88);
+  transition:
+    opacity 360ms ease,
+    transform 360ms ease,
+    visibility 0s linear 360ms;
+}
 @media (prefers-reduced-motion: reduce) {
   .floating-logo .logo-wreath,
-  html.snow-off .floating-logo .logo-wreath {
+  html.snow-off .floating-logo .logo-wreath,
+  .floating-logo.is-falling .logo-wreath,
+  .floating-logo.is-landed .logo-wreath {
     transition: none;
   }
 }
@@ -1387,9 +1401,9 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
 
 /* ============== CONTACT ============== */
 .contact {
-  /* 92px clears the fixed ask chip and theme buttons (bottom 20px, 48px tall)
-     plus a gap, so the footer text sits above them at the end of the scroll. */
-  padding: 100px var(--pad) calc(92px + env(safe-area-inset-bottom, 0px));
+  /* The Plinko board follows the footer and keeps the clearance above the
+     fixed ask chip and theme buttons. */
+  padding: 100px var(--pad) 40px;
   max-width: var(--maxw);
   margin: 0 auto;
 }
@@ -1447,12 +1461,14 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.foot a { transition: color 200ms ease; }
-.foot a:hover { color: var(--accent); }
+.foot-meta a { transition: color 200ms ease; }
+.foot-meta a:hover { color: var(--accent); }
 .foot {
   margin-top: 80px;
   padding-top: 24px;
   border-top: 1px solid var(--rule);
+}
+.foot-meta {
   display: flex;
   justify-content: space-between;
   font-family: var(--ff-mono);
@@ -1467,7 +1483,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
 .meta-val a,
 .cert-title a,
 .project-title a,
-.foot a,
+.foot-meta a,
 .contact-line a.v {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -1478,7 +1494,7 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
 .meta-val a:hover,
 .cert-title a:hover,
 .project-title a:hover,
-.foot a:hover,
+.foot-meta a:hover,
 .contact-line a.v:hover {
   text-decoration-color: currentColor;
 }
@@ -1562,14 +1578,12 @@ h1, h2, h3 { margin: 0; font-family: var(--ff-display); font-weight: 400; letter
   .languages { padding-top: 56px; padding-bottom: 56px; }
   .contact {
     padding-top: 56px;
-    /* Same clearance as desktop: the fixed ask chip and theme buttons
-       sit 68px up from the viewport bottom. */
-    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 32px;
   }
   .competencies { margin-top: 56px; }
   .section-label { padding-bottom: 20px; }
 
-  .foot {
+  .foot-meta {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
@@ -1820,4 +1834,163 @@ html.snow-off .snow { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-launcher[data-state="checking"] .ask-dot { animation: none; }
+}
+
+/* ============== PLINKO ============== */
+/* Inside the footer, under the copyright line. Bottom padding keeps the
+   replay control above the fixed ask chip and theme buttons. */
+.plinko {
+  margin-top: 28px;
+  padding: 0 0 calc(72px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--ff-body);
+  font-size: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+.plinko-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(860px, 100%);
+  margin-inline: auto;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+.plinko-funnels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  color: var(--ink);
+  overflow: visible;
+}
+.plinko-pentagon {
+  fill: var(--bg-2);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.plinko-pegs {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 420px;
+}
+.plinko-peg {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.plinko-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 120px;
+  color: inherit;
+  background: transparent;
+}
+.plinko-slot + .plinko-slot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--funnel-h, 0px);
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+  z-index: 1;
+}
+.plinko-bin { flex: 1 1 auto; min-height: 48px; }
+.plinko-slot-label {
+  position: relative;
+  z-index: 3;
+  padding: 8px 3px 12px;
+  font-family: var(--ff-mono);
+  font-size: clamp(8px, 2.4vw, 12px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.plinko-board.is-resolved .plinko-slot:not(.is-landed) { opacity: 0.48; }
+.plinko-slot.is-landed {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  opacity: 1;
+}
+.plinko-slot.is-landed .plinko-slot-label { color: var(--ink); }
+.plinko-slot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 1;
+}
+.plinko-result {
+  min-height: 1.5em;
+  margin: 16px 0 14px;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.plinko-result.is-shown { opacity: 1; }
+.plinko-result a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.plinko-result a:hover { text-decoration-color: currentColor; }
+.plinko-replay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.floating-logo.is-falling,
+.floating-logo.is-landed {
+  pointer-events: none;
+}
+.floating-logo.is-impact {
+  filter: brightness(1.85);
+}
+@media (max-width: 640px) {
+  .plinko { margin-top: 20px; }
+  .plinko-slot-label { letter-spacing: 0.02em; }
+}
+/* The iOS tilt prompt sits centered, 80px up. Keep replay above it. */
+@media (pointer: coarse) {
+  .plinko {
+    padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plinko-slot,
+  .plinko-result,
+  .plinko-result a,
+  .plinko-replay,
+  .floating-logo.is-falling,
+  .floating-logo.is-landed,
+  .floating-logo.is-impact {
+    transition: none;
+    filter: none;
+  }
 }

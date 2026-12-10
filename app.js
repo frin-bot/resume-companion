@@ -1293,7 +1293,7 @@ function initCardDrag() {
   card.addEventListener('pointercancel', endDrag);
 }
 
-function initLogoEasterEgg() {
+function initLogoEasterEgg(plinkoPhysics) {
   const logo = document.querySelector('.floating-logo');
   if (!logo) return;
   const img = logo.querySelector('img:not(.logo-wreath)');
@@ -1322,6 +1322,12 @@ function initLogoEasterEgg() {
   let firstFloorHit = true;
   let baseCx = 0, baseCy = 0, iconRadius = 36;
   let obstacles = [];
+  let prizeLocked = false;
+  let landedIndex = -1;
+  let plinkoScale = 1;
+  let lockScrollReset = false;
+  let hitstopUntil = 0;
+  let coyoteTimer = 0;
 
   let gamma = 0;
   let tiltActive = false;
@@ -1337,7 +1343,7 @@ function initLogoEasterEgg() {
       if (e.gamma != null) {
         gamma = e.gamma;
         tiltActive = true;
-        if (fallen && !running) startAnim(false);
+        if (fallen && !running && !prizeLocked) startAnim(false);
       }
     });
   };
@@ -1483,27 +1489,353 @@ function initLogoEasterEgg() {
   }
 
   function applyTransform() {
-    logo.style.transform = `translateX(calc(-50% + ${x.toFixed(1)}px)) translateY(${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`;
+    const scale = plinkoScale || 1;
+    const scalePart = Math.abs(scale - 1) < 0.01 ? '' : ` scale(${scale.toFixed(3)})`;
+    logo.style.transform = `translateX(calc(-50% + ${x.toFixed(1)}px)) translateY(${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)${scalePart}`;
+  }
+
+  function reduceMotion() {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function plinkoSlots() {
+    return [...document.querySelectorAll('#plinko .plinko-slot')];
+  }
+
+  function setResultText(text) {
+    const result = document.getElementById('plinko-result');
+    if (!result) return;
+    result.replaceChildren();
+    if (!text) {
+      result.classList.remove('is-shown');
+      return;
+    }
+    const span = document.createElement('span');
+    span.textContent = text;
+    result.appendChild(span);
+    result.classList.add('is-shown');
+  }
+
+  let impactTimer = 0;
+  function impactFrame() {
+    if (reduceMotion()) return;
+    logo.classList.add('is-impact');
+    clearTimeout(impactTimer);
+    impactTimer = setTimeout(() => logo.classList.remove('is-impact'), 70);
+  }
+
+  function clearPrizeVisual() {
+    plinkoSlots().forEach(el => {
+      el.classList.remove('is-landed');
+      el.removeAttribute('aria-current');
+    });
+    const board = document.getElementById('plinko-board');
+    if (board) board.classList.remove('is-resolved');
+    setResultText('');
+    logo.classList.remove('is-landed');
+  }
+
+  // Size the pegs so the portrait can pass between them. The same element
+  // keeps falling, so the wreath stays inside the avatar transform.
+  function layoutPlinko() {
+    if (!plinkoPhysics) return;
+    const pegLayer = document.querySelector('#plinko .plinko-pegs');
+    const slotEls = plinkoSlots();
+    if (!pegLayer || slotEls.length < 2) return;
+    const slotWidth = slotEls[0].getBoundingClientRect().width;
+    if (slotWidth < 8) return;
+    const pegD = 12;
+    const maxDiameter = Math.max(28, slotWidth / 2 - pegD - 8);
+    plinkoScale = clamp(maxDiameter / 72, 0.38, 1);
+    const ball = 72 * plinkoScale;
+    const slotH = Math.round(ball + 28 * plinkoScale + 46);
+    for (const slot of slotEls) slot.style.minHeight = `${slotH}px`;
+    let rows = window.innerHeight >= 960 ? 6 : window.innerHeight >= 740 ? 5 : 4;
+    let gap = ball + 22;
+    const maxPeg = Math.max(gap * 3, window.innerHeight - slotH - 200);
+    if (gap * rows > maxPeg) {
+      rows = 4;
+      if (gap * rows > maxPeg) gap = Math.max(ball + 16, maxPeg / 4);
+    }
+    pegLayer.style.height = `${Math.round(gap * rows)}px`;
+    pegLayer.replaceChildren();
+    for (const peg of plinkoPhysics.pegLayout(rows, slotEls.length)) {
+      const el = document.createElement('span');
+      el.className = 'plinko-peg';
+      const xPct = peg.x <= 0 ? 1.6 : peg.x >= 1 ? 98.4 : peg.x * 100;
+      el.style.left = `${xPct}%`;
+      el.style.top = `${12 + peg.y * 76}%`;
+      pegLayer.appendChild(el);
+    }
+    layoutFunnels(slotEls, ball, pegLayer);
+  }
+
+  // Point-up pentagon outlines on every slot boundary, inside the prize
+  // row and above the labels. The gap between them is just wider than the
+  // portrait, so a bounce off the roof ends in the middle of a prize.
+  function layoutFunnels(slotEls, ball, pegLayer) {
+    const funnels = document.querySelector('#plinko .plinko-funnels');
+    const board = document.getElementById('plinko-board');
+    if (!funnels || !board) return;
+    const slotWidth = slotEls[0].getBoundingClientRect().width;
+    const label = slotEls[0].querySelector('.plinko-slot-label');
+    const labelH = label ? label.offsetHeight : 32;
+    const room = Math.max(24, slotEls[0].offsetHeight - labelH - 8);
+    const chute = ball + Math.max(8, ball * 0.16);
+    let pentW = slotWidth - chute;
+    if (pentW < 14) pentW = Math.max(12, slotWidth * 0.36);
+    const pentH = Math.round(Math.min(room, Math.max(32, pentW * 0.95)));
+    const width = pegLayer.clientWidth || funnels.clientWidth || 1;
+    board.style.setProperty('--funnel-h', `${pentH}px`);
+    funnels.style.top = `${pegLayer.offsetHeight}px`;
+    funnels.style.height = `${pentH}px`;
+    funnels.setAttribute('viewBox', `0 0 ${width} ${pentH}`);
+    funnels.replaceChildren();
+    const count = slotEls.length;
+    const ns = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i <= count; i++) {
+      const cx = (i / count) * width;
+      const x0 = cx - pentW / 2;
+      const roof = pentH * 0.42;
+      const points = [
+        [cx, 0],
+        [x0 + pentW, roof],
+        [x0 + pentW, pentH],
+        [x0, pentH],
+        [x0, roof],
+      ].map(pair => pair.map(n => n.toFixed(2)).join(',')).join(' ');
+      const poly = document.createElementNS(ns, 'polygon');
+      poly.setAttribute('class', 'plinko-pentagon');
+      poly.setAttribute('points', points);
+      funnels.appendChild(poly);
+    }
+  }
+
+  function measurePlinkoWorld() {
+    if (!plinkoPhysics || !baseCx) return null;
+    const board = document.getElementById('plinko-board');
+    const pegLayer = document.querySelector('#plinko .plinko-pegs');
+    const slotEls = plinkoSlots();
+    if (!board || !pegLayer || slotEls.length < 2) return null;
+    const radius = Math.max(8, iconRadius * (plinkoScale || 1));
+    const pegs = [...pegLayer.querySelectorAll('.plinko-peg')].map(el => {
+      const rect = el.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2 - baseCx,
+        y: rect.top + rect.height / 2 - baseCy,
+        r: Math.max(3, rect.width / 2),
+      };
+    });
+    const slotRects = slotEls.map(el => el.getBoundingClientRect());
+    const slots = slotRects.map(rect => ({
+      left: rect.left - baseCx,
+      right: rect.right - baseCx,
+    }));
+    const boardRect = board.getBoundingClientRect();
+    const pegRect = pegLayer.getBoundingClientRect();
+    const boardLeft = boardRect.left - baseCx;
+    const boardRight = boardRect.right - baseCx;
+    const pegTop = pegRect.top - baseCy;
+    const slotTop = Math.min(...slotRects.map(rect => rect.top)) - baseCy;
+    const boxes = [];
+    const polygons = [...document.querySelectorAll('#plinko .plinko-pentagon')].map(el => {
+      const rect = el.getBoundingClientRect();
+      return plinkoPhysics.funnelPentagon({
+        left: rect.left - baseCx,
+        top: rect.top - baseCy,
+        width: rect.width,
+        height: rect.height,
+      });
+    });
+    const pentagonBottom = polygons.length
+      ? Math.max(...polygons.map(verts => Math.max(...verts.map(v => v.y))))
+      : slotTop;
+    // Stop with the portrait centered on the prize box, not up in the pentagon mouth.
+    const slotBottom = Math.min(...slotRects.map(rect => rect.bottom));
+    const floor = ((Math.min(...slotRects.map(rect => rect.top)) + slotBottom) / 2) - baseCy;
+    boxes.push(
+      { left: boardLeft - 320, right: boardLeft, top: pegTop - 20, bottom: floor + radius + 16 },
+      { left: boardRight, right: boardRight + 320, top: pegTop - 20, bottom: floor + radius + 16 },
+    );
+    for (let i = 0; i < slots.length - 1; i++) {
+      const boundary = (slots[i].right + slots[i + 1].left) / 2;
+      boxes.push({
+        left: boundary - 4,
+        right: boundary + 4,
+        top: Math.max(slotTop, pentagonBottom - 2),
+        bottom: floor + radius + 6,
+      });
+    }
+    return {
+      pegs,
+      boxes,
+      polygons,
+      slots,
+      radius,
+      floor,
+      floorLeft: boardLeft,
+      floorRight: boardRight,
+      pegTop,
+      pegTopViewport: pegRect.top,
+    };
+  }
+
+  function revealPrize(index) {
+    const slots = plinkoSlots();
+    const slot = slots[index];
+    if (!slot) return;
+    landedIndex = index;
+    prizeLocked = true;
+    const board = document.getElementById('plinko-board');
+    if (board) {
+      board.classList.add('is-resolved');
+      board.removeAttribute('aria-busy');
+    }
+    slots.forEach((el, i) => {
+      const landed = i === index;
+      el.classList.toggle('is-landed', landed);
+      if (landed) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
+    });
+    logo.classList.remove('is-falling');
+    logo.classList.add('is-landed');
+    impactFrame();
+    const result = document.getElementById('plinko-result');
+    if (!result) return;
+    const name = slot.dataset.result || 'a link';
+    const action = slot.dataset.action || name;
+    result.replaceChildren();
+    const lead = document.createElement('span');
+    lead.textContent = `Landed on ${name}.`;
+    result.appendChild(lead);
+    result.classList.add('is-shown');
+    const href = slot.getAttribute('href');
+    if (href) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = action;
+      if (slot.hasAttribute('download')) link.setAttribute('download', '');
+      const target = slot.getAttribute('target');
+      if (target) {
+        link.target = target;
+        link.rel = slot.getAttribute('rel') || 'noopener';
+      }
+      if (slot.dataset.prize) link.dataset.prize = slot.dataset.prize;
+      result.appendChild(link);
+    } else if (slot.dataset.prize === 'chat') {
+      const note = document.createElement('span');
+      note.textContent = 'Offline right now.';
+      result.appendChild(note);
+    }
+  }
+
+  function parkInSlot(index, world, options) {
+    const opts = options || {};
+    const slots = world.slots;
+    const safe = Math.max(0, Math.min(slots.length - 1, index));
+    const slot = slots[safe];
+    x = (slot.left + slot.right) / 2;
+    y = world.floor;
+    vx = 0;
+    vy = 0;
+    if (!opts.keepAngle) angle = 0;
+    logo.style.transition = 'none';
+    applyTransform();
+    if (opts.face) setFace(opts.face);
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if (opts.announce) revealPrize(safe);
+    else {
+      prizeLocked = true;
+      landedIndex = safe;
+      logo.classList.remove('is-falling');
+      logo.classList.add('is-landed');
+    }
   }
 
   function startAnim(reset) {
     if (running) return;
     computeBounds();
-    if (reset) { x = 0; y = 0; vx = 0; vy = 0; angle = 0; firstFloorHit = true; }
+    if (reset) {
+      x = 0; y = 0; vx = 0; vy = 0; angle = 0; firstFloorHit = true;
+      prizeLocked = false;
+      landedIndex = -1;
+      clearPrizeVisual();
+    }
+    const usePlinko = Boolean(plinkoPhysics && document.getElementById('plinko-board'));
+    if (usePlinko && reset && reduceMotion()) {
+      const world = measurePlinkoWorld();
+      if (world) {
+        fallen = true;
+        const index = plinkoPhysics.pickSlot(world.slots.length, Math.random);
+        parkInSlot(index, world, { announce: true, face: FACE_SLEEP });
+        return;
+      }
+    }
+    if (usePlinko && reset) {
+      x = (Math.random() - 0.5) * 70;
+      vx = (Math.random() - 0.5) * 280;
+      vy = 40;
+      setResultText('Dropping.');
+      const board = document.getElementById('plinko-board');
+      if (board) board.setAttribute('aria-busy', 'true');
+    }
     running = true;
     // Only show the shocked face on a fresh fall. When the loop resumes due to
     // tilt input after settling, keep whichever face is already showing (sleep).
     if (reset) setFace(FACE_SHOCKED);
+    if (usePlinko) logo.classList.add('is-falling');
     logo.style.transition = 'none';
-    let last = performance.now();
+    const startedAt = performance.now();
+    let last = startedAt;
     const tick = (now) => {
       if (!running) return;
       const dt = Math.min((now - last) / 1000, 0.032);
       last = now;
-      // The ask label changes width when the health check resolves.
+      if (hitstopUntil > now) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const world = usePlinko ? measurePlinkoWorld() : null;
+      if (world) {
+        let ax = 0, ay = GRAVITY;
+        if (tiltActive) {
+          const rad = clamp(gamma, -TILT_CLAMP, TILT_CLAMP) * Math.PI / 180;
+          ax = Math.sin(rad) * GRAVITY;
+          ay = Math.cos(rad) * GRAVITY;
+        }
+        const next = plinkoPhysics.stepPlinko(
+          { x, y, vx, vy, r: world.radius },
+          { dt, ax, ay, pegs: world.pegs, boxes: world.boxes, polygons: world.polygons, slots: world.slots, floor: world.floor, floorLeft: world.floorLeft, floorRight: world.floorRight },
+          Math.random,
+        );
+        x = next.x;
+        y = next.y;
+        vx = next.vx;
+        vy = next.vy;
+        if (y + baseCy < world.pegTopViewport) {
+          if (x < leftWall) { x = leftWall; vx = Math.abs(vx) * WALL_DAMP; }
+          else if (x > rightWall) { x = rightWall; vx = -Math.abs(vx) * WALL_DAMP; }
+        }
+        if (next.pegHits > 0) setFace(FACE_LAUGHING);
+        if (next.hardHit && !reduceMotion() && now - hitstopUntil > 80) hitstopUntil = now + 42;
+        angle += ((vx * dt) / world.radius) * (180 / Math.PI);
+        applyTransform();
+        const timedOut = now - startedAt > 8500;
+        if (plinkoPhysics.isSettled(next) || timedOut) {
+          const index = next.slot >= 0 ? next.slot : 0;
+          const fresh = measurePlinkoWorld() || world;
+          parkInSlot(index, fresh, { announce: true, face: FACE_SLEEP, keepAngle: true });
+          return;
+        }
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      // No board: the original viewport bounce, including the ask chip.
       captureObstacles();
 
-      // Gravity, tilted if we have orientation input.
       let ax = 0, ay = GRAVITY;
       if (tiltActive) {
         const rad = clamp(gamma, -TILT_CLAMP, TILT_CLAMP) * Math.PI / 180;
@@ -1516,15 +1848,11 @@ function initLogoEasterEgg() {
       x += vx * dt;
       y += vy * dt;
 
-      // Floor
       if (y >= floor) {
         y = floor;
         if (vy > 0) {
           const vyIn = vy;
           vy = -vy * BOUNCE_DAMP;
-          // Desktop-only: FIRST floor hit kicks the icon sideways with a random
-          // impulse to simulate a tilt input. Subsequent bounces preserve the
-          // existing vx so the icon carries its momentum.
           const isMobile = matchMedia('(max-width: 800px)').matches;
           if (firstFloorHit) {
             setFace(FACE_LAUGHING);
@@ -1537,15 +1865,9 @@ function initLogoEasterEgg() {
         }
       }
 
-      // Walls
       if (x < leftWall) { x = leftWall; vx = Math.abs(vx) * WALL_DAMP; }
       else if (x > rightWall) { x = rightWall; vx = -Math.abs(vx) * WALL_DAMP; }
 
-      // Obstacle collisions (floating buttons, including the ask chip).
-      // Circle-vs-rect: find the closest point on the obstacle to the icon
-      // center. If the gap is smaller than the icon radius, push out along
-      // the normal and reflect. The ask chip is wide enough that a fast roll
-      // can put the center inside it; then the nearest edge is the way out.
       let supported = false;
       if (obstacles.length) {
         for (const obs of obstacles) {
@@ -1587,19 +1909,15 @@ function initLogoEasterEgg() {
         }
       }
 
-      // Friction on the floor, and on top of a button the icon has landed on.
       if ((y >= floor - 0.5 || supported) && Math.abs(vy) < 80) {
         vx *= Math.pow(FRICTION_PER_SEC, dt);
       }
 
-      // Rolling rotation — angular displacement = dx / radius (in radians)
       const dx = vx * dt;
       angle += (dx / rollRadius) * (180 / Math.PI);
 
       applyTransform();
 
-      // Stop when fully settled and no tilt input is driving motion.
-      // Resting on the ask chip counts: the chip can block the floor.
       const resting = Math.abs(vy) < STOP_VY && Math.abs(vx) < STOP_VX;
       const tiltIdle = !tiltActive || Math.abs(gamma) < 3;
       if (resting && tiltIdle && (y >= floor - 0.3 || supported)) {
@@ -1615,45 +1933,115 @@ function initLogoEasterEgg() {
     rafId = requestAnimationFrame(tick);
   }
 
+  function clearCoyote() {
+    if (!coyoteTimer) return;
+    clearTimeout(coyoteTimer);
+    coyoteTimer = 0;
+  }
+
   function stopAnim() {
     running = false;
+    clearCoyote();
+    prizeLocked = false;
+    landedIndex = -1;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
+    clearPrizeVisual();
+    const board = document.getElementById('plinko-board');
+    if (board) board.removeAttribute('aria-busy');
+    logo.classList.remove('is-falling', 'is-landed');
     setFace(FACE_STANDARD);
-    // Smoothly glide back to the original top-center position, then clear the
-    // temporary transition so the base CSS rules apply again.
-    logo.style.transition = 'transform 450ms cubic-bezier(0.4, 0, 0.2, 1)';
+    // Glide back to the header. Reduced motion skips the glide.
+    const reduce = reduceMotion();
+    logo.style.transition = reduce ? 'none' : 'transform 450ms cubic-bezier(0.4, 0, 0.2, 1)';
     logo.style.transform = '';
     const onEnd = () => {
       logo.style.transition = '';
       logo.removeEventListener('transitionend', onEnd);
     };
-    logo.addEventListener('transitionend', onEnd);
+    if (reduce) onEnd();
+    else logo.addEventListener('transitionend', onEnd);
     x = 0; y = 0; vx = 0; vy = 0; angle = 0;
   }
 
   const check = () => {
+    if (lockScrollReset) return;
     const scrollBottom = window.scrollY + window.innerHeight;
     const docHeight = document.documentElement.scrollHeight;
     const atBottom = scrollBottom >= docHeight - 4;
     if (atBottom && !fallen) {
+      clearCoyote();
       fallen = true;
       startAnim(true);
-    } else if (!atBottom && fallen) {
-      fallen = false;
-      stopAnim();
+    } else if (atBottom && fallen) {
+      clearCoyote();
+    } else if (!atBottom && fallen && !coyoteTimer) {
+      // A short grace period, so a tiny scroll does not yank the portrait home.
+      const wait = reduceMotion() ? 0 : 160;
+      coyoteTimer = setTimeout(() => {
+        coyoteTimer = 0;
+        const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+        if (!bottom && fallen) {
+          fallen = false;
+          stopAnim();
+        }
+      }, wait);
     }
   };
   window.addEventListener('scroll', check, { passive: true });
-  window.addEventListener('resize', check);
+  window.addEventListener('resize', () => {
+    const wasFallen = fallen;
+    if (!running) layoutPlinko();
+    if (wasFallen) {
+      lockScrollReset = true;
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      if (bottom > 0) window.scrollTo(0, bottom);
+      lockScrollReset = false;
+      computeBounds();
+      if (prizeLocked && landedIndex >= 0 && !running) {
+        const world = measurePlinkoWorld();
+        if (world) parkInSlot(landedIndex, world, { announce: false, face: null, keepAngle: true });
+      }
+    }
+    check();
+  });
   window.addEventListener('snowchange', () => {
     if (!fallen) return;
     computeBounds();
+    if (prizeLocked && landedIndex >= 0 && !running) {
+      const world = measurePlinkoWorld();
+      if (world) parkInSlot(landedIndex, world, { announce: false, face: null, keepAngle: true });
+      return;
+    }
     if (!running && y > floor) {
       y = floor;
       applyTransform();
     }
   });
+  const replay = document.getElementById('plinko-replay');
+  if (replay) {
+    replay.addEventListener('click', () => {
+      running = false;
+      prizeLocked = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      clearPrizeVisual();
+      fallen = true;
+      const section = document.getElementById('plinko');
+      lockScrollReset = true;
+      if (section) section.scrollIntoView({ block: 'end', behavior: 'auto' });
+      lockScrollReset = false;
+      startAnim(true);
+    });
+  }
+  plinkoSlots().forEach(slot => {
+    slot.addEventListener('click', (event) => {
+      if (slot.getAttribute('aria-disabled') === 'true' || !slot.hasAttribute('href')) {
+        event.preventDefault();
+      }
+    });
+  });
+  layoutPlinko();
   check();
 }
 
@@ -2012,30 +2400,54 @@ function initChatStatus() {
 // The corner chip is a second link to the same chat site.
 function syncAskWidget(state, label) {
   const link = document.getElementById('ask-launcher');
-  if (!link) return;
-  link.dataset.state = state;
-  const statusEl = link.querySelector('.ask-state');
-  if (statusEl && statusEl.textContent !== label) statusEl.textContent = label;
   const offline = state === 'down';
-  if (offline) {
-    link.setAttribute('aria-disabled', 'true');
-    link.removeAttribute('href');
-    link.tabIndex = -1;
-  } else {
-    link.removeAttribute('aria-disabled');
-    link.setAttribute('href', CHAT_HOME_URL);
-    link.removeAttribute('tabindex');
+  if (link) {
+    link.dataset.state = state;
+    const statusEl = link.querySelector('.ask-state');
+    if (statusEl && statusEl.textContent !== label) statusEl.textContent = label;
+    if (offline) {
+      link.setAttribute('aria-disabled', 'true');
+      link.removeAttribute('href');
+      link.tabIndex = -1;
+    } else {
+      link.removeAttribute('aria-disabled');
+      link.setAttribute('href', CHAT_HOME_URL);
+      link.removeAttribute('tabindex');
+    }
+  }
+  // The Plinko chat prize follows the same health check as the hero badge.
+  const slot = document.querySelector('.plinko-slot[data-prize="chat"]');
+  if (slot) {
+    if (offline) {
+      slot.setAttribute('aria-disabled', 'true');
+      slot.removeAttribute('href');
+      slot.tabIndex = -1;
+    } else {
+      slot.removeAttribute('aria-disabled');
+      slot.setAttribute('href', CHAT_HOME_URL);
+      slot.removeAttribute('tabindex');
+    }
+  }
+  const resultLink = document.querySelector('#plinko-result a[data-prize="chat"]');
+  if (resultLink && offline) {
+    const note = document.createElement('span');
+    note.textContent = 'Offline right now.';
+    resultLink.replaceWith(note);
   }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  let plinkoPhysics = null;
+  try {
+    plinkoPhysics = await import('./plinko-physics.mjs?v=3');
+  } catch (_) {}
   initThemeToggle();
   initSnow();
   initBackToTop();
   initCardDrag();
   initCareerGantt();
   initCardScrollLock();
-  initLogoEasterEgg();
+  initLogoEasterEgg(plinkoPhysics);
   // Start the health check before the map data loads, so a slow
   // GeoJSON fetch cannot block the badge.
   initChatStatus();
