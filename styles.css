@@ -1850,16 +1850,18 @@ html.snow-off .snow { opacity: 0; }
   left: 0;
   right: 0;
   z-index: 2;
+  display: block;
+  width: 100%;
   pointer-events: none;
+  color: var(--ink);
+  overflow: visible;
 }
 .plinko-pentagon {
-  position: absolute;
-  bottom: 0;
-  width: var(--pentagon-w, 48px);
-  height: 100%;
-  transform: translateX(-50%);
-  background: var(--ink);
-  clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 .plinko-pegs {
   position: relative;
@@ -1891,6 +1893,8 @@ html.snow-off .snow { opacity: 0; }
 }
 .plinko-bin { flex: 1 1 auto; min-height: 48px; }
 .plinko-slot-label {
+  position: relative;
+  z-index: 3;
   padding: 8px 3px 12px;
   font-family: var(--ff-mono);
   font-size: clamp(8px, 2.4vw, 12px);

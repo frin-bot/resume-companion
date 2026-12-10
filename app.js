@@ -1556,27 +1556,42 @@ function initLogoEasterEgg(plinkoPhysics) {
     layoutFunnels(slotEls, ball, pegLayer);
   }
 
-  // Point-up pentagons on every slot boundary. The gap between them is
-  // just wider than the portrait, so a bounce off the roof ends in the
-  // middle of a prize.
+  // Point-up pentagon outlines on every slot boundary, inside the prize
+  // row and above the labels. The gap between them is just wider than the
+  // portrait, so a bounce off the roof ends in the middle of a prize.
   function layoutFunnels(slotEls, ball, pegLayer) {
     const funnels = document.querySelector('#plinko .plinko-funnels');
     if (!funnels) return;
     const slotWidth = slotEls[0].getBoundingClientRect().width;
+    const label = slotEls[0].querySelector('.plinko-slot-label');
+    const labelH = label ? label.offsetHeight : 32;
+    const room = Math.max(24, slotEls[0].offsetHeight - labelH - 8);
     const chute = ball + Math.max(8, ball * 0.16);
     let pentW = slotWidth - chute;
     if (pentW < 14) pentW = Math.max(12, slotWidth * 0.36);
-    const pentH = Math.round(Math.max(36, pentW * 1.15));
-    funnels.style.top = `${Math.max(0, pegLayer.offsetHeight - pentH)}px`;
+    const pentH = Math.round(Math.min(room, Math.max(32, pentW * 0.95)));
+    const width = pegLayer.clientWidth || funnels.clientWidth || 1;
+    funnels.style.top = `${pegLayer.offsetHeight}px`;
     funnels.style.height = `${pentH}px`;
+    funnels.setAttribute('viewBox', `0 0 ${width} ${pentH}`);
     funnels.replaceChildren();
     const count = slotEls.length;
+    const ns = 'http://www.w3.org/2000/svg';
     for (let i = 0; i <= count; i++) {
-      const el = document.createElement('span');
-      el.className = 'plinko-pentagon';
-      el.style.left = `${(i / count) * 100}%`;
-      el.style.setProperty('--pentagon-w', `${Math.round(pentW)}px`);
-      funnels.appendChild(el);
+      const cx = (i / count) * width;
+      const x0 = cx - pentW / 2;
+      const roof = pentH * 0.42;
+      const points = [
+        [cx, 0],
+        [x0 + pentW, roof],
+        [x0 + pentW, pentH],
+        [x0, pentH],
+        [x0, roof],
+      ].map(pair => pair.map(n => n.toFixed(2)).join(',')).join(' ');
+      const poly = document.createElementNS(ns, 'polygon');
+      poly.setAttribute('class', 'plinko-pentagon');
+      poly.setAttribute('points', points);
+      funnels.appendChild(poly);
     }
   }
 
