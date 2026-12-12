@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 30" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="2" height="2">
+      <path d="M0 0h1v1H0zm1 1h1v1H1z"/>
+    </pattern>
+    <path id="palm" d="M0 0h2v3H0v5h-1v7h-1v9h-3v-7h1v-6h1V6h1V3h1V1h-3v1h-2v2h-1v2h-1V2h1V1h1V0h-4v1h-2V0h1v-1h2v-1h6v-1h-2v-1h-2v-1h-1v-1h4v1h2v1h1v1h1v2h1v-3h1v-1h2v-1h4v1H6v1H5v1H4v1h5v1h2v1h1v1H9V0H5v1h1v1h1v4H6V4H5V3H3V2H2V0z"/>
+    <path id="crane" d="M0 0h1v2h1v2h2v2h2v2h8v1H7v7H5v-3H1v3h-2v-7h-10V8h4V7h2V5h2V3h2V1h1zm0 3h-1v2h-2v2h-2v1h7V6H2V4H0zm1 6v3h4V9zm10 0h1v4h-1z"/>
+  </defs>
+  <!-- Pacific foothills and the port. -->
+  <path opacity=".21" d="M0 12h7v-2h6v1h3v2h8v-1h4v-2h4V8h4V7h4v2h4v2h3v2h6v-1h5v2h5v2h3v1h6v2h6v2h12v1h18v3h24v5H0z"/>
+  <path fill="url(#dots)" opacity=".34" d="M0 14h12v2h5v1h7v-1h6v-2h4v-2h5v2h6v2h4v2h8v2h6v3h12v2H0z"/>
+  <path opacity=".56" d="M0 25h27v-5h5v-4h5v1h3v6h2v-5h9v5h2v-3h5v4h9v-3h5v3h4v-6h2v7h22v-2h4v2h10v2H0z"/>
+  <use href="#crane" x="85" y="10"/>
+  <use href="#crane" x="101" y="14" opacity=".75"/>
+  <path d="M0 24h4v-2h4v1h3v-1h3v2h6v-1h7v2h8v-1h6v1h9v-1h4v2h5v-1h12v1h40v1h8v2h19v1H0z"/>
+  <use href="#palm" x="12" y="6"/>
+  <use href="#palm" transform="translate(22 14) scale(-.7 .7)"/>
+  <use href="#palm" transform="translate(65 18) scale(.52)"/>
+  <path opacity=".6" d="M123 25h6v1h-6zm11-1h4v1h-4zm14 4h8v1h-8zm15 1h4v1h-4zm-47-8h3v1h-3zm31 2h3v1h-3z"/>
+  <path d="M118 10h2v1h2v1h-2v-1h-2zm4 1h2v-1h2v1h-2v1h-2zm9-5h2v1h2V6h2v1h-2v1h-2V7h-2z"/>
+</svg>

@@ -126,10 +126,8 @@
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="apple-touch-icon" href="favicon.png?v=2">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Tiny5&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=59">
+  <link rel="preload" href="fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=60">
 </head>
 <body>
 
@@ -142,9 +140,7 @@
   <div class="masthead-inner">
     <a class="brand" href="#hero">efrain<span>.</span>me</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <path d="M2 8h20M2 16h20"/>
-      </svg>
+      <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 3h10v1H1zm0 5h10v1H1z"/></svg>
     </button>
     <nav id="site-nav" aria-label="Main">
       <a href="#summary">Summary</a>
@@ -154,29 +150,21 @@
     </nav>
     <div class="display-controls">
       <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Toggle snowfall">
-        <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 4l2 1l2 -1" />
-          <path d="M12 2v6.5l3 1.72" />
-          <path d="M17.928 6.268l.134 2.232l1.866 1.232" />
-          <path d="M20.66 7l-5.629 3.25l.01 3.458" />
-          <path d="M19.928 14.268l-1.866 1.232l-.134 2.232" />
-          <path d="M20.66 17l-5.629 -3.25l-2.99 1.738" />
-          <path d="M14 20l-2 -1l-2 1" />
-          <path d="M12 22v-6.5l-3 -1.72" />
-          <path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232" />
-          <path d="M3.34 17l5.629 -3.25l-.01 -3.458" />
-          <path d="M4.072 9.732l1.866 -1.232l.134 -2.232" />
-          <path d="M3.34 7l5.629 3.25l2.99 -1.738" />
+        <svg viewBox="0 0 11 11" fill="currentColor" aria-hidden="true">
+          <path id="ice" d="M5 0h1v2h1V1h1v1H7v1H6v2H5V3H4V2H3V1h1v1h1zM1 1h1v1H1zm1 1h1v1H2zm1 1h1v1H3zm1 1h1v1H4z"/>
+          <use href="#ice" transform="rotate(90 5.5 5.5)"/>
+          <use href="#ice" transform="rotate(180 5.5 5.5)"/>
+          <use href="#ice" transform="rotate(270 5.5 5.5)"/>
+          <path d="M5 5h1v1H5z"/>
         </svg>
       </button>
 
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <svg class="ti icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
-          <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+        <svg class="icon-sun" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true">
+          <path d="M5 0h1v2H5zm0 9h1v2H5zM0 5h2v1H0zm9 0h2v1H9zM1 1h1v1H1zm8 0h1v1H9zM1 9h1v1H1zm8 0h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/>
         </svg>
-        <svg class="ti icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />
+        <svg class="icon-moon" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true">
+          <path d="M4 0h2v1H5v4h1v1h1v1h4v1h-1v1H9v1H8v1H3v-1H2V9H1V8H0V3h1V2h1V1h2zM8 1h1v1h1v1H9v1H8V3H7V2h1z"/>
         </svg>
       </button>
     </div>
@@ -196,11 +184,11 @@
     Forward-Deployed AI Engineer<span><span class="visually-hidden"> · </span>13 years in automotive software</span>
 <!--/static:headline--></p>
       <div class="hero-actions">
-        <a class="btn-primary" href="uploads/Efrain_Plascencia_Resume.pdf" download>Download resume<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></svg></a>
+        <a class="btn-primary" href="uploads/Efrain_Plascencia_Resume.pdf" download>Download resume<svg viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><path id="download" d="M5 0h1v6h1V5h1V4h1v1H8v1H7v1H6v1H5V7H4V6H3V5H2V4h1v1h1v1h1zM1 8h1v2h7V8h1v3H1z"/></svg></a>
         <a class="chat-status" id="chat-status" href="https://chat.efrain.me" target="_blank" rel="noopener noreferrer" data-state="checking">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 3.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5.5a2 2 0 0 1 2-2Z"/>
-            <path stroke-linecap="round" stroke-width="2" d="M8 10h.1M12 10h.1M16 10h.1"/>
+          <svg viewBox="0 0 13 13" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M1 1h11v1h1v7h-1v1H6v1H5v1H4v1H2v-3H1V9H0V2h1zm0 1v7h2v3h1v-1h1v-1h1V9h6V2z"/>
+            <path d="M3 5h1v1H3zm3 0h1v1H6zm3 0h1v1H9z"/>
           </svg>
           <span class="chat-status-label">Ask my AI</span>
           <span class="chat-status-state" role="status" aria-live="polite">Checking…</span>
@@ -213,17 +201,23 @@
         <g transform="rotate(-24 330 290)">
           <path stroke-dasharray="4 5" d="M22 290A308 100 0 0 1 116 218M544 218A308 100 0 0 1 638 290"/>
           <path stroke-width="1.6" d="M22 290a308 100 0 0 0 616 0"/>
-          <circle cx="147" cy="370.4" r="6" fill="currentColor"/>
+          <rect x="140" y="363" width="14" height="14" fill="currentColor"/>
         </g>
         <g class="route" stroke-width="1.5">
           <path d="M254 259Q280 179 324 246" stroke-width="2.5"/>
           <path d="M254 259 152 157H22M324 246l90 90h224"/>
-          <circle cx="254" cy="259" r="7"/>
-          <circle cx="324" cy="246" r="7"/>
+          <rect x="247" y="252" width="14" height="14"/>
+          <rect x="317" y="239" width="14" height="14"/>
         </g>
-        <text x="22" y="148">Long Beach, CA</text>
-        <text x="638" y="327" text-anchor="end">DFW, TX</text>
+        <g fill="currentColor" stroke="none">
+          <path id="spark" d="M-2-14h4v8h4v4h8v4H6v4H2v8h-4V6h-4V2h-8v-4h8v-4h4z" transform="translate(112 86)"/>
+          <use href="#spark" transform="translate(470 376)"/>
+          <use href="#spark" transform="translate(39 485) scale(.6)"/>
+          <use href="#spark" transform="translate(518 1) scale(.6)"/>
+        </g>
       </svg>
+      <span class="origin">Long Beach, CA</span>
+      <span class="destination">DFW, TX</span>
     </a>
     <button class="tilt-prompt" id="tilt-prompt" type="button" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -234,6 +228,15 @@
     </button>
   </div>
 
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 33 11" fill="currentColor">
+      <path d="M0 4h4V3h2V2h2V1h2V0h10v1h2v1h2v1h2v1h4v1h2v2h1v2H0z"/>
+      <path fill="var(--bg)" d="M7 4V3h2V2h2V1h4v3zm10 0V1h3v1h2v1h2v1zm12 1h3v1h-3zM0 5h3v1H0z"/>
+      <path id="tire" d="M4 7h4v1h1v2H8v1H4v-1H3V8h1z"/>
+      <use href="#tire" x="19"/>
+      <path fill="var(--bg)" d="M5 8h2v2H5zm19 0h2v2h-2z"/>
+    </svg>
+  </div>
   <div class="hero-index">
     <div class="hero-meta" id="hero-meta"><!--static:hero-meta-->
     <div>
@@ -258,7 +261,7 @@
 
     <a class="hero-scroll-hint" href="#summary">
       <span>Scroll</span>
-      <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></svg>
+      <svg viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><path id="arrow" d="M5 0h1v9h1V8h1V7h1V6h1v1H9v1H8v1H7v1H6v1H5v-1H4V9H3V8H2V7H1V6h1v1h1v1h1v1h1z"/></svg>
     </a>
   </div>
 </section>
@@ -729,7 +732,7 @@
     </div>
 <!--/static:contact--></div>
   <div class="contact-cta">
-    <a class="btn-primary big" href="uploads/Efrain_Plascencia_Resume.pdf" download><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></svg>Download resume</a>
+    <a class="btn-primary big" href="uploads/Efrain_Plascencia_Resume.pdf" download><svg viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><use href="#download"/></svg>Download resume</a>
     <span class="cta-meta">Updated Dec 2026 · PDF</span>
   </div>
   <footer class="foot">
@@ -780,15 +783,11 @@
 <canvas class="snow" id="snow" aria-hidden="true"></canvas>
 
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">
-  <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M12 5l0 14" />
-    <path d="M18 11l-6 -6" />
-    <path d="M6 11l6 -6" />
-  </svg>
+  <svg viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><use href="#arrow" transform="rotate(180 5.5 5.5)"/></svg>
 </button>
 
 <script src="resume-data.js?v=13"></script>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=56"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

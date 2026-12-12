@@ -153,7 +153,7 @@ class StaticPageTests(unittest.TestCase):
         script_at = head.find("function readCookie()")
         storage_at = head.find("localStorage.getItem('theme')")
         css_at = head.find('href="styles.css')
-        fonts_at = head.find("fonts.googleapis.com/css2")
+        fonts_at = head.find('rel="preload" href="fonts/')
         static_at = head.find("<!--static:head-->")
         self.assertGreater(script_at, 0)
         self.assertLess(script_at, storage_at)
@@ -172,6 +172,18 @@ class StaticPageTests(unittest.TestCase):
         self.assertNotIn("html { transition: background", css)
         self.assertIn("light-dark(", css)
         self.assertIn(':root:not([data-theme="light"]) { color-scheme: dark; }', css)
+
+    def test_local_type_and_illustrations(self):
+        css = (ROOT / "styles.css").read_text()
+        font = "fonts/DepartureMono-Regular.woff2"
+        self.assertIn(f'href="{font}" as="font" type="font/woff2" crossorigin', self.html)
+        self.assertIn(f"url({font})", css)
+        self.assertEqual((ROOT / font).read_bytes()[:4], b"wOF2")
+        license_text = (ROOT / "fonts/DepartureMono-LICENSE.txt").read_text()
+        self.assertIn("Helena Zhang", license_text)
+        self.assertIn("SIL OPEN FONT LICENSE", license_text)
+        for asset in re.findall(r"url\(([^)]+)\)", css):
+            self.assertTrue((ROOT / asset).is_file(), asset)
 
     def test_snow_toggle_off_state_is_not_hover_accent(self):
         css = (ROOT / "styles.css").read_text()

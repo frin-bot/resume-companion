@@ -11,6 +11,7 @@ index.html                              static resume plus navigation and map sh
 styles.css, app.js                      responsive layout and progressive enhancements
 resume-data.js                          source for the static resume and animated map
 career-globe.png                        cover globe; route and labels in index.html
+long-beach.svg, dallas.svg              pixel skyline masks for the cover
 us-states.geojson, counties.geojson     scroll map boundaries
 career-timeline.mjs                     static timeline renderer
 plinko-physics.mjs                      footer game
@@ -38,7 +39,14 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Google Fonts supplies Inter, Inter Tight and JetBrains Mono. Vercel Analytics
+All fonts are local. The display type is Helena Zhang’s
+[Departure Mono 1.500](https://departuremono.com/assets/DepartureMono-1.500.zip)
+([SIL OFL](fonts/DepartureMono-LICENSE.txt)), used in 11px increments.
+Long-form text uses [Inter Tight](fonts/OFL.txt). The skyline links the two
+cities visually; the car moves on scroll in browsers with scroll-driven
+animations, unless reduced motion is enabled.
+
+Vercel Analytics
 is available on the deployed site, not the local server. The chat badge,
 corner link and Plinko chat prize share a health check at
 `https://chat.efrain.me/api/health`; if the endpoint can't be reached from

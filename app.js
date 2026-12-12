@@ -2036,9 +2036,16 @@ function initSnow() {
       ? 'rgba(230,238,255,.58)' : 'rgba(92,125,198,.24)';
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      const size = Math.round(f.r);
+      const x = Math.round(f.x);
+      const y = Math.round(f.y);
+      ctx.fillRect(x, y, size, size);
+      if (f.r > 2.5) {
+        ctx.fillRect(x - size, y, size, size);
+        ctx.fillRect(x + size, y, size, size);
+        ctx.fillRect(x, y - size, size, size);
+        ctx.fillRect(x, y + size, size, size);
+      }
     }
   }
 
@@ -2364,6 +2371,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateScene();
   window.addEventListener('scroll', onScroll, { passive: true });
   const onResize = () => {
+    // A previous desktop drag can put the full-width phone card off-screen.
+    if (!state.cardDragging) state.resetCardOffset?.();
     setSectionHeight();
     onScroll();
   };
