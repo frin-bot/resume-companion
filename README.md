@@ -7,24 +7,43 @@ A scroll-driven companion resume site. Static files, no framework.
 ## Structure
 
 ```
-index.html                              fully self-contained — CSS, JS, resume
-                                        data, and US-states GeoJSON all inlined
-uploads/Efrain_Plascencia_Resume.docx   linked from the "Download resume" buttons
+index.html                              static resume plus navigation and map shell
+styles.css, app.js                      responsive layout and progressive enhancements
+resume-data.js                          source for the static resume and animated map
+career-globe.png                        cover globe; route and labels in index.html
+us-states.geojson, counties.geojson     scroll map boundaries
+career-timeline.mjs                     static timeline renderer
+plinko-physics.mjs                      footer game
+uploads/Efrain_Plascencia_Resume.pdf    download buttons and Plinko prize
+uploads/Efrain_Plascencia_Resume.docx   Word copy
 llms.txt                                public agent profile (source of truth)
 index.md, AGENTS.md                     generated copies of llms.txt
 ```
 
-The only external request is to Google Fonts (Inter, Inter Tight, JetBrains Mono).
+The cover uses a halftone rendering of [Natural Earth](https://www.naturalearthdata.com/)
+public-domain 1:50m land via world-atlas. The CSS mask is an orthographic
+projection centered on 99° W, 22° N, with 17° roll. The two pins mark Long
+Beach and Dallas–Fort Worth. The globe links directly to `#experience`.
+
+Navigation links to `#hero`, `#summary`, `#experience`, `#projects`, and
+`#contact`. The timeline remains at `#career-gantt`. A complete text list
+of roles is visible until the map loads, including without JavaScript.
 
 ## Local preview
 
-No tooling needed — open `index.html` in a browser. For correct relative-path
-behavior on the resume download:
+Use HTTP so the browser can load the map data and game module:
 
 ```bash
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
+
+Google Fonts supplies Inter, Inter Tight and JetBrains Mono. Vercel Analytics
+is available on the deployed site, not the local server. The chat badge,
+corner link and Plinko chat prize share a health check at
+`https://chat.efrain.me/api/health`; if the endpoint can't be reached from
+localhost the controls show offline. Theme choice is shared by cookie on
+the live domains, with local storage as a fallback.
 
 ## Deploy to Vercel
 
@@ -99,5 +118,5 @@ if the `*Last updated:` line is missing. Pull requests run this with the
 other checks in GitHub Actions.
 
 To replace the downloadable resume, swap the file in `uploads/` and
-update both `href="uploads/..."` references in `index.html` if you
+update all three `href="uploads/..."` references in `index.html` if you
 rename it.

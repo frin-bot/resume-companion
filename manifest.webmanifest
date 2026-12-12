@@ -4,8 +4,8 @@
   "description": "Forward-Deployed AI Engineer · 13 years in automotive software",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f1ea",
-  "theme_color": "#f4f1ea",
+  "background_color": "#f8f8f5",
+  "theme_color": "#f8f8f5",
   "icons": [
     {
       "src": "favicon.png?v=2",

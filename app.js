@@ -113,121 +113,6 @@ const MAP = (function(){
   return { project, buildStatesSvg, viewBoxFor, viewBoxForBounds, arcPath, arcControl, bezierSubPath, W, H };
 })();
 
-// ===== STATIC HEAD/SUMMARY/SKILLS/CONTACT RENDERING =====
-function renderStatic() {
-  const m = RESUME_META;
-
-  document.getElementById('hero-title-line').textContent = m.titleLine;
-
-  const heroMeta = document.getElementById('hero-meta');
-  heroMeta.innerHTML = `
-    <div>
-      <div class="meta-label">Based in</div>
-      <div class="meta-val">${m.location}</div>
-    </div>
-    <div>
-      <div class="meta-label">Contact</div>
-      <div class="meta-val"><a href="mailto:${m.email}">${m.email}</a></div>
-    </div>
-    <div>
-      <div class="meta-label">Profile</div>
-      <div class="meta-val"><a href="https://${m.linkedin}" target="_blank" rel="noopener">${m.linkedin}</a></div>
-      <div class="meta-val"><a href="https://${m.github}" target="_blank" rel="noopener">${m.github}</a></div>
-      <div class="meta-val"><a href="https://${m.x}" target="_blank" rel="noopener">${m.x}</a></div>
-    </div>
-    <div>
-      <div class="meta-label">Languages</div>
-      <div class="meta-val">${m.languages.map(l => l.name).join(' · ')}</div>
-    </div>
-  `;
-
-  document.getElementById('summary-text').textContent = m.summary;
-
-  const compGrid = document.getElementById('comp-grid');
-  compGrid.innerHTML = m.competencies.map((c, i) => `
-    <li>
-      <span class="comp-num">${String(i + 1).padStart(2, '0')}</span>
-      <span class="comp-text">${c}</span>
-    </li>
-  `).join('');
-
-  const skillsGrid = document.getElementById('skills-grid');
-  skillsGrid.innerHTML = Object.entries(m.skills).map(([k, v]) => `
-    <div class="skill-block">
-      <div class="skill-head">${k}</div>
-      <div class="skill-body">${v}</div>
-    </div>
-  `).join('');
-
-  document.getElementById('highlights-list').innerHTML = (m.highlights || []).map(h => `
-    <div class="highlight">
-      <div class="highlight-main">
-        <div class="highlight-title">${h.title}</div>
-        <div class="highlight-body">${h.body}</div>
-      </div>
-      <div class="highlight-year">${h.year}</div>
-    </div>
-  `).join('');
-
-  document.getElementById('projects-list').innerHTML = (m.projects || []).map(p => `
-    <div class="project">
-      <div class="project-main">
-        <div class="project-title">${p.link ? `<a href="${p.link}" target="_blank" rel="noopener">${p.title}</a>` : p.title}</div>
-        <div class="project-role">${p.role} · ${p.domain}</div>
-        <div class="project-body">${p.tagline}</div>
-        <ul class="project-bullets">${(p.bullets || []).map(b => `<li>${b}</li>`).join('')}</ul>
-        ${(p.tags || []).length ? `<div class="project-tags">${p.tags.map(t => `<span class="project-tag">${t}</span>`).join('')}</div>` : ''}
-      </div>
-      <div class="project-year">${p.year}</div>
-    </div>
-  `).join('');
-
-  document.getElementById('certs-list').innerHTML = (m.certifications || []).map(c => `
-    <div class="cert">
-      <div class="cert-main">
-        <div class="cert-title">${c.link ? `<a href="${c.link}" target="_blank" rel="noopener">${c.title}</a>` : c.title}</div>
-        <div class="cert-org">${c.org}</div>
-      </div>
-      <div class="cert-year">${c.year}</div>
-    </div>
-  `).join('');
-
-  document.getElementById('langs').innerHTML = m.languages.map(l => `
-    <div class="lang">
-      <div class="lang-name">${l.name}</div>
-      <div class="lang-level">${l.level}</div>
-    </div>
-  `).join('');
-
-  const ti = (label, paths) => `
-    <span class="k">
-      <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>
-      <span class="visually-hidden">${label}</span>
-    </span>`;
-  document.getElementById('contact-big').innerHTML = `
-    <div class="contact-line">
-      ${ti('Email', '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" />')}
-      <a class="v" href="mailto:${m.email}">${m.email}</a>
-    </div>
-    <div class="contact-line">
-      ${ti('LinkedIn', '<path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M8 11l0 5" /><path d="M8 8l0 .01" /><path d="M12 16l0 -5" /><path d="M16 16v-3a2 2 0 0 0 -4 0" />')}
-      <a class="v" href="https://${m.linkedin}" target="_blank" rel="noopener">${m.linkedin}</a>
-    </div>
-    <div class="contact-line">
-      ${ti('GitHub', '<path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />')}
-      <a class="v" href="https://${m.github}" target="_blank" rel="noopener">${m.github}</a>
-    </div>
-    <div class="contact-line">
-      ${ti('X', '<path d="M4 4l11.733 16h4.267l-11.733 -16z" /><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />')}
-      <a class="v" href="https://${m.x}" target="_blank" rel="noopener">${m.x}</a>
-    </div>
-    <div class="contact-line">
-      ${ti('Location', '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" />')}
-      <span class="v">${m.location}</span>
-    </div>
-  `;
-}
-
 // ===== EXPERIENCE MAP RENDERING =====
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -440,34 +325,10 @@ function overlapArea(a, b, pad) {
   return w * h;
 }
 
-// The portrait is fixed at the top center. On a phone every pin is framed
-// in that same band, so a callout opened above the pin lands on the face.
-// Keep the preferred side when it is clear. Otherwise try the other side of
-// the pin, then slide the callout just past the portrait. Off-screen and
-// card collisions lose to a readable callout.
-// The portrait plus the wreath, when that frame is showing. Callouts
-// should clear the greenery, not only the 72px circle underneath it.
-function portraitBox() {
-  const logo = document.querySelector('.floating-logo');
-  if (!logo) return null;
-  const box = logo.getBoundingClientRect();
-  if (box.width < 1 || box.height < 1) return null;
-  const wreath = logo.querySelector('.logo-wreath');
-  if (!wreath) return box;
-  const cs = getComputedStyle(wreath);
-  if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return box;
-  const wr = wreath.getBoundingClientRect();
-  if (wr.width < 1 || wr.height < 1) return box;
-  const left = Math.min(box.left, wr.left);
-  const top = Math.min(box.top, wr.top);
-  const right = Math.max(box.right, wr.right);
-  const bottom = Math.max(box.bottom, wr.bottom);
-  return { left, top, right, bottom, width: right - left, height: bottom - top };
-}
-
+// Prefer the side facing away from nearby pins. Try the opposite side or
+// nudge the label down if it would run under the sticky masthead.
 function placeTooltip(tt, preferred, cardOpacity) {
-  const logoBox = portraitBox();
-  const hasLogo = logoBox && logoBox.width > 1 && logoBox.height > 1;
+  const masthead = document.querySelector('.masthead').getBoundingClientRect();
   const card = document.getElementById('exp-card');
   let cardBox = null;
   if (card && cardOpacity > 0.15) {
@@ -475,7 +336,8 @@ function placeTooltip(tt, preferred, cardOpacity) {
     if (r.width > 1 && r.height > 1) cardBox = r;
   }
   const flip = { up: 'down', down: 'up', left: 'right', right: 'left' };
-  const sides = [preferred, flip[preferred] || 'down'];
+  const sides = [preferred, flip[preferred]];
+  if (preferred === 'left' || preferred === 'right') sides.push('up');
 
   const apply = (side, nudge) => {
     tt.dataset.side = side;
@@ -484,9 +346,7 @@ function placeTooltip(tt, preferred, cardOpacity) {
   };
   const scoreOf = (box) => {
     let score = 0;
-    // Covering the portrait is the failure the phone hits on every pin.
-    // A deep overlap outranks a few pixels of the role card.
-    if (hasLogo) score += overlapArea(box, logoBox, 8) * 4;
+    score += overlapArea(box, masthead, 8) * 4;
     if (cardBox) score += overlapArea(box, cardBox, 0) * 0.2;
     if (box.top < 8) score += 8000 + (8 - box.top) * 20;
     if (box.bottom > window.innerHeight - 8) score += 8000 + (box.bottom - (window.innerHeight - 8)) * 20;
@@ -503,11 +363,9 @@ function placeTooltip(tt, preferred, cardOpacity) {
   for (const side of sides) {
     const base = apply(side, 0);
     consider(side, 0, base);
-    if (!(hasLogo && overlapArea(base, logoBox, 6) > 0)) continue;
-    const pushDown = Math.ceil(logoBox.bottom + 10 - base.top);
-    const pushUp = Math.ceil(base.bottom - (logoBox.top - 10));
+    if (!overlapArea(base, masthead, 6)) continue;
+    const pushDown = Math.ceil(masthead.bottom + 10 - base.top);
     consider(side, pushDown, apply(side, pushDown));
-    consider(side, -pushUp, apply(side, -pushUp));
   }
   tt.dataset.side = best.side;
   tt.style.setProperty('--tt-nudge-y', best.nudge + 'px');
@@ -740,6 +598,7 @@ function applyPromo(cardEl, phase) {
     if (bodies[i]) {
       bodies[i].style.opacity = String(o);
       bodies[i].style.pointerEvents = receive ? 'auto' : 'none';
+      bodies[i].inert = !receive;
       bodies[i].toggleAttribute('aria-hidden', o < 0.5);
     }
     if (dates[i]) {
@@ -831,15 +690,14 @@ function updateScene() {
   const pNextProj = MAP.project(nextItem.coord);
 
   // 3-phase zoom viewBox — per-stop zoom override, fall back to CONFIG.pinZoomTight
-  // On mobile the map box already ends above the card, so the pin is framed
-  // in that open band. A slight downward bias keeps it clear of the fixed
-  // portrait/wreath (an upward bias parked it behind the face). The tighter
-  // zoom still spreads clustered pins (the SoCal stops) apart.
-  const mobileMap = matchMedia('(max-width: 800px)').matches;
+  // Phones reserve a map area outside the card. Bias the pin down within
+  // it to leave room for the tooltip; zoom further to separate close stops.
+  const mobileMap = isMobileTimeline();
+  const shortLandscape = matchMedia('(min-width: 500px) and (max-height: 550px)').matches;
   const zoomMult = mobileMap ? 2.75 : 1.0;
   const currentZoom = (currentItem.zoom || CONFIG.pinZoomTight) * zoomMult;
   const nextZoom = (nextItem.zoom || CONFIG.pinZoomTight) * zoomMult;
-  const pinOffset = mobileMap ? [0, 0.10] : [0, 0];
+  const pinOffset = shortLandscape ? [0.035, 0.14] : mobileMap ? [0, 0.10] : [-0.13, 0];
   const vbCurTight = MAP.viewBoxFor(pCurProj, currentZoom, pinOffset);
   const vbNextTight = MAP.viewBoxFor(pNextProj, nextZoom, pinOffset);
   const sameCity = pCurProj[0] === pNextProj[0] && pCurProj[1] === pNextProj[1];
@@ -994,7 +852,8 @@ function updateScene() {
     : phase.trailing
       ? phase.trailT
       : (phase.idx === phase.count - 1 && !continuationYear(currentItem) ? phase.local : 0);
-  const cardInT = smoothstep(clamp(inLocal / cardInEnd, 0, 1));
+  // A direct visit to #experience should open on the first readable stop.
+  const cardInT = activeIdx === 0 ? 1 : smoothstep(clamp(inLocal / cardInEnd, 0, 1));
   const cardOutT = outLocal > cardOutStart
     ? smoothstep(clamp((outLocal - cardOutStart) / (cardOutEnd - cardOutStart), 0, 1))
     : 0;
@@ -1007,9 +866,10 @@ function updateScene() {
   const ctm = svg.getScreenCTM();
   const layerRect = tooltipsLayer.getBoundingClientRect();
   const svgPt = svg.createSVGPoint();
-  const mobileTooltip = matchMedia('(max-width: 800px)').matches;
+  const mobileTooltip = mobileMap || shortLandscape;
   for (let i = 0; i < TIMELINE.length; i++) {
     const tt = state.tooltipEls[i];
+    tt.classList.toggle('is-current', i === activeIdx);
     const visibleTt = mobileTooltip
       ? i === activeIdx
       : i <= activeIdx || (nextReached && i === activeIdx + 1);
@@ -1027,14 +887,10 @@ function updateScene() {
     tt.style.display = '';
     tt.style.left = (screen.x - layerRect.left) + 'px';
     tt.style.top = (screen.y - layerRect.top) + 'px';
-    // Phones keep the label above the pin, clear of the card. placeTooltip
-    // moves it when that spot is the portrait.
+    // Phones keep the label above the pin, clear of the card.
     const preferredSide = mobileTooltip ? 'up' : pickTooltipSide(i, activeIdx);
     placeTooltip(tt, preferredSide, cardOpacity);
-    // Always clear the card. The portrait pass already preferred a side
-    // that misses the face; if the only remaining room grazes the wreath,
-    // a readable city label still beats sitting under the role card.
-    if (mobileTooltip && i === activeIdx) {
+    if (mobileTooltip && !shortLandscape && i === activeIdx) {
       const cardTop = document.getElementById('exp-card').getBoundingClientRect().top;
       const box = tt.getBoundingClientRect();
       const overlap = box.bottom - (cardTop - 12);
@@ -1043,7 +899,6 @@ function updateScene() {
         tt.style.setProperty('--tt-nudge-y', (current - overlap) + 'px');
       }
     }
-    tt.classList.toggle('is-current', i === activeIdx);
     // Active tooltip rides the same fade envelope as the card. Disable the
     // CSS transition so per-frame scroll updates don't trail behind.
     if (i === activeIdx) {
@@ -1077,6 +932,7 @@ function updateScene() {
     state.cardIdx = activeIdx;
   }
   cardEl.style.opacity = String(cardOpacity);
+  cardEl.inert = cardOpacity < 0.05;
 
   // Desktop keeps an inner card scroller. While the card is fully visible,
   // wheel input reads that scroller before the page advances. Phones never
@@ -1426,11 +1282,9 @@ function initLogoEasterEgg(plinkoPhysics) {
       setTimeout(hide, reduceMotion ? 0 : 1100);
     };
 
-    const originY = window.scrollY;
-    let scrollArmed = false;
     const onScroll = () => {
-      if (!scrollArmed) return;
-      if (Math.abs(window.scrollY - originY) > 12) dismiss();
+      // On short phones the prompt may start below the fold.
+      if (prompt.getBoundingClientRect().bottom < 0) dismiss();
     };
     const onPointerDown = (event) => {
       if (prompt.contains(event.target)) return;
@@ -1443,8 +1297,6 @@ function initLogoEasterEgg(plinkoPhysics) {
     });
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('pointerdown', onPointerDown);
-    // Safari fires a scroll as the address bar settles. Ignore that.
-    setTimeout(() => { scrollArmed = true; }, 800);
     prompt.addEventListener('click', async () => {
       if (dismissed) return;
       let granted = iosHttpPreview;
@@ -1569,9 +1421,9 @@ function initLogoEasterEgg(plinkoPhysics) {
     if (slotWidth < 8) return;
     const pegD = 12;
     const maxDiameter = Math.max(28, slotWidth / 2 - pegD - 8);
-    plinkoScale = clamp(maxDiameter / 72, 0.38, 1);
-    const ball = 72 * plinkoScale;
-    const slotH = Math.round(ball + 28 * plinkoScale + 46);
+    const ball = Math.min(maxDiameter, 72);
+    plinkoScale = ball / logo.offsetWidth;
+    const slotH = Math.round(ball * 1.4 + 46);
     for (const slot of slotEls) slot.style.minHeight = `${slotH}px`;
     let rows = window.innerHeight >= 960 ? 6 : window.innerHeight >= 740 ? 5 : 4;
     let gap = ball + 22;
@@ -1797,7 +1649,8 @@ function initLogoEasterEgg(plinkoPhysics) {
       }
     }
     if (usePlinko && reset) {
-      x = (Math.random() - 0.5) * 70;
+      // The portrait docks on the left but the drop begins over the board.
+      x = window.innerWidth / 2 - baseCx + (Math.random() - 0.5) * 70;
       vx = (Math.random() - 0.5) * 280;
       vy = 40;
       setResultText('Dropping.');
@@ -2050,9 +1903,10 @@ function initLogoEasterEgg(plinkoPhysics) {
       rafId = null;
       clearPrizeVisual();
       fallen = true;
-      const section = document.getElementById('plinko');
+      // The contact section has padding below the game. Aligning the board
+      // itself to the viewport would trigger the scroll-away reset.
       lockScrollReset = true;
-      if (section) section.scrollIntoView({ block: 'end', behavior: 'auto' });
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
       lockScrollReset = false;
       startAnim(true);
     });
@@ -2178,15 +2032,13 @@ function initSnow() {
 
   function draw() {
     ctx.clearRect(0, 0, viewW, viewH);
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 0.7;
+    ctx.fillStyle = document.documentElement.dataset.theme === 'dark'
+      ? 'rgba(230,238,255,.58)' : 'rgba(92,125,198,.24)';
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
     }
   }
 
@@ -2289,14 +2141,39 @@ function initSnow() {
   });
 }
 
-function initBackToTop() {
+function initNavigation() {
+  const menu = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
+  const close = () => menu.setAttribute('aria-expanded', 'false');
+  menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(!isOpen())));
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) close();
+  });
+  document.addEventListener('focusin', event => {
+    if (!nav.contains(event.target) && !menu.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    close();
+    menu.focus();
+  });
+  matchMedia(MOBILE_TIMELINE).addEventListener('change', close);
+
   const btn = document.getElementById('back-to-top');
-  if (!btn) return;
-  const sync = () => btn.classList.toggle('visible', window.scrollY > 400);
+  const heroLink = document.getElementById('chat-status');
+  const masthead = document.querySelector('.masthead');
+  const sync = () => {
+    const past = heroLink.getBoundingClientRect().bottom < masthead.offsetHeight;
+    document.body.classList.toggle('past-cover', past);
+    btn.classList.toggle('visible', past);
+  };
   sync();
   window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
   btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
   });
 }
 
@@ -2460,13 +2337,13 @@ function syncAskWidget(state, label) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initNavigation();
   let plinkoPhysics = null;
   try {
     plinkoPhysics = await import('./plinko-physics.mjs?v=3');
   } catch (_) {}
   initThemeToggle();
   initSnow();
-  initBackToTop();
   initCardDrag();
   initCareerGantt();
   initCardScrollLock();
@@ -2475,12 +2352,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   // GeoJSON fetch cannot block the badge.
   initChatStatus();
   const [statesData, countiesData] = await Promise.all([
-    fetch('us-states.geojson').then(r => r.json()),
+    fetch('us-states.geojson').then(r => r.json()).catch(() => null),
     fetch('counties.geojson').then(r => r.json()).catch(() => null),
   ]);
+  if (!statesData?.features) return;
   US_STATES_GEOJSON = statesData;
   COUNTIES_GEOJSON = countiesData;
-  renderStatic();
+  document.documentElement.classList.add('map-ready');
   setSectionHeight();
   buildMap();
   updateScene();

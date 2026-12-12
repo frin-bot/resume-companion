@@ -57,6 +57,22 @@ class StaticPageTests(unittest.TestCase):
     def test_committed_html_matches_resume_data(self):
         subprocess.check_call(["node", "scripts/build-static.mjs", "--check"], cwd=ROOT)
 
+    def test_cover_navigation_and_static_fallback(self):
+        ids = re.findall(r'\bid="([^"]+)"', self.html)
+        self.assertEqual(len(ids), len(set(ids)))
+        nav = re.search(r'<nav id="site-nav".*?</nav>', self.html, re.S).group()
+        self.assertEqual(re.findall(r'href="#([^"]+)"', nav),
+                         ["summary", "experience", "projects", "contact"])
+        for target in re.findall(r'href="#([^"]+)"', self.html):
+            self.assertIn(target, ids)
+        self.assertIn('class="globe" href="#experience"', self.html)
+        self.assertTrue((ROOT / "career-globe.png").is_file())
+        self.assertNotIn("<noscript>", self.html.split("<!--static:experience-->")[0].split('id="experience"')[-1])
+        self.assertIn('id="experience-static"', self.html)
+        for region, field in (("headline", "titleLine"), ("summary", "summary")):
+            markup = self.html.split(f"<!--static:{region}-->")[1].split(f"<!--/static:{region}-->")[0]
+            self.assertEqual(re.sub(r"<[^>]+>", "", markup).strip(), _esc(self.payload["meta"][field]))
+
     def test_raw_html_contains_resume_content_without_javascript(self):
         meta = self.payload["meta"]
         html = self.html

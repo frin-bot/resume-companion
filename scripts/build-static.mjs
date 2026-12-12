@@ -238,11 +238,12 @@ function head(meta) {
 }
 
 function renderHtml(html, meta, timeline) {
+  const headline = esc(meta.titleLine).replace(/ · (.+)$/, '<span><span class="visually-hidden"> · </span>$1</span>');
   const regions = {
     head: head(meta),
-    headline: `    ${esc(meta.titleLine)}`,
+    headline: `    ${headline}`,
     'hero-meta': heroMeta(meta),
-    summary: `  ${esc(meta.summary)}`,
+    summary: `  ${esc(meta.summary).replace(/^(.+?\.) /, '<strong>$1</strong> ')}`,
     competencies: competencies(meta),
     skills: skills(meta),
     highlights: highlights(meta),

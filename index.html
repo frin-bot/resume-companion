@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121010" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f8f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
   <script>
     (function () {
-      var COLORS = { light: '#f4f1ea', dark: '#121010' };
+      var COLORS = { light: '#f8f8f5', dark: '#181918' };
       function readCookie() {
         var found = null;
         var parts = (document.cookie || '').split(';');
@@ -99,13 +99,13 @@
   </script>
   <style>
     html { color-scheme: light; }
-    html, body { background: #f4f1ea; color: #1a1a1a; }
+    html, body { background: #f8f8f5; color: #181918; }
     html[data-theme="dark"] { color-scheme: dark; }
-    html[data-theme="dark"], html[data-theme="dark"] body { background: #121010; color: #eae6dc; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #181918; color: #f8f8f5; }
     @media (prefers-color-scheme: dark) {
       html:not([data-theme="light"]) { color-scheme: dark; }
       html:not([data-theme="light"]),
-      html:not([data-theme="light"]) body { background: #121010; color: #eae6dc; }
+      html:not([data-theme="light"]) body { background: #181918; color: #f8f8f5; }
     }
   </style>
   <!--static:head-->
@@ -129,7 +129,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Tiny5&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=58">
+  <link rel="stylesheet" href="styles.css?v=59">
 </head>
 <body>
 
@@ -138,49 +138,104 @@
   <img class="logo-wreath" src="logos/wreath.png" alt="" width="228" height="234" aria-hidden="true">
 </a>
 
-<button class="tilt-prompt" id="tilt-prompt" type="button" hidden>
-  <span class="tilt-prompt-icon" aria-hidden="true">
-    <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M17 15.328c2.414 -.718 4 -1.94 4 -3.328c0 -2.21 -4.03 -4 -9 -4s-9 1.79 -9 4s4.03 4 9 4" />
-      <path d="M9 13l3 3l-3 3" />
-    </svg>
-  </span>
-  <span class="tilt-prompt-label">Tap to enable tilt</span>
-</button>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="#hero">efrain<span>.</span>me</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M2 8h20M2 16h20"/>
+      </svg>
+    </button>
+    <nav id="site-nav" aria-label="Main">
+      <a href="#summary">Summary</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="display-controls">
+      <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Toggle snowfall">
+        <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 4l2 1l2 -1" />
+          <path d="M12 2v6.5l3 1.72" />
+          <path d="M17.928 6.268l.134 2.232l1.866 1.232" />
+          <path d="M20.66 7l-5.629 3.25l.01 3.458" />
+          <path d="M19.928 14.268l-1.866 1.232l-.134 2.232" />
+          <path d="M20.66 17l-5.629 -3.25l-2.99 1.738" />
+          <path d="M14 20l-2 -1l-2 1" />
+          <path d="M12 22v-6.5l-3 -1.72" />
+          <path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232" />
+          <path d="M3.34 17l5.629 -3.25l-.01 -3.458" />
+          <path d="M4.072 9.732l1.866 -1.232l.134 -2.232" />
+          <path d="M3.34 7l5.629 3.25l2.99 -1.738" />
+        </svg>
+      </button>
 
-<!-- HERO -->
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="ti icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+          <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+        </svg>
+        <svg class="ti icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
 <section class="hero" id="hero">
-  <div class="hero-top">
-    <div class="hero-intro">
-      <div class="eyebrow">
-        <span class="dot"></span>
-        <span>Companion site · Dec 2026</span>
-      </div>
-      <!-- Live status for chat.efrain.me. app.js fills in Online / Offline.
-           Sits under the eyebrow so the centered logo does not cover it. -->
-      <a class="chat-status" id="chat-status" href="https://chat.efrain.me" target="_blank" rel="noopener noreferrer" data-state="checking">
-        <span class="chat-status-dot" aria-hidden="true"></span>
-        <span class="chat-status-label">Ask my AI</span>
-        <span class="chat-status-sep" aria-hidden="true">·</span>
-        <span class="chat-status-state" role="status" aria-live="polite">Checking…</span>
-      </a>
-    </div>
-    <div class="hero-actions">
-      <a class="btn-primary" href="uploads/Efrain_Plascencia_Resume.pdf" download><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></svg>Download resume</a>
-    </div>
-  </div>
-
-  <div class="hero-name">
-    <h1>
-      <span class="line-1">Efr<span class="name-ai">ai</span>n</span>
-      <span class="line-2">Plascencia.</span>
-    </h1>
-    <p class="hero-title" id="hero-title-line"><!--static:headline-->
-    Forward-Deployed AI Engineer · 13 years in automotive software
+  <div class="cover">
+    <div class="hero-name">
+      <div class="eyebrow">Companion site · Dec 2026</div>
+      <h1 aria-label="Efrain Plascencia">
+        <span>Efr<span class="name-ai">ai</span>n</span>
+        <span>Plascencia<span class="period">.</span></span>
+      </h1>
+      <p class="hero-title" id="hero-title-line"><!--static:headline-->
+    Forward-Deployed AI Engineer<span><span class="visually-hidden"> · </span>13 years in automotive software</span>
 <!--/static:headline--></p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="uploads/Efrain_Plascencia_Resume.pdf" download>Download resume<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></svg></a>
+        <a class="chat-status" id="chat-status" href="https://chat.efrain.me" target="_blank" rel="noopener noreferrer" data-state="checking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 3.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5.5a2 2 0 0 1 2-2Z"/>
+            <path stroke-linecap="round" stroke-width="2" d="M8 10h.1M12 10h.1M16 10h.1"/>
+          </svg>
+          <span class="chat-status-label">Ask my AI</span>
+          <span class="chat-status-state" role="status" aria-live="polite">Checking…</span>
+        </a>
+      </div>
+    </div>
+    <a class="globe" href="#experience" aria-label="Explore the career map from Long Beach to Dallas–Fort Worth">
+      <svg viewBox="0 0 660 580" fill="none" stroke="currentColor" aria-hidden="true">
+        <path class="registration" d="M22 30h16m-8-8v16m592-8h16m-8-8v16M22 550h16m-8-8v16m592-8h16m-8-8v16"/>
+        <g transform="rotate(-24 330 290)">
+          <path stroke-dasharray="4 5" d="M22 290A308 100 0 0 1 116 218M544 218A308 100 0 0 1 638 290"/>
+          <path stroke-width="1.6" d="M22 290a308 100 0 0 0 616 0"/>
+          <circle cx="147" cy="370.4" r="6" fill="currentColor"/>
+        </g>
+        <g class="route" stroke-width="1.5">
+          <path d="M254 259Q280 179 324 246" stroke-width="2.5"/>
+          <path d="M254 259 152 157H22M324 246l90 90h224"/>
+          <circle cx="254" cy="259" r="7"/>
+          <circle cx="324" cy="246" r="7"/>
+        </g>
+        <text x="22" y="148">Long Beach, CA</text>
+        <text x="638" y="327" text-anchor="end">DFW, TX</text>
+      </svg>
+    </a>
+    <button class="tilt-prompt" id="tilt-prompt" type="button" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 15.328c2.414 -.718 4 -1.94 4 -3.328c0 -2.21 -4.03 -4 -9 -4s-9 1.79 -9 4s4.03 4 9 4" />
+        <path d="M9 13l3 3l-3 3" />
+      </svg>
+      <span class="tilt-prompt-label">Tap to enable tilt</span>
+    </button>
   </div>
 
-  <div class="hero-meta" id="hero-meta"><!--static:hero-meta-->
+  <div class="hero-index">
+    <div class="hero-meta" id="hero-meta"><!--static:hero-meta-->
     <div>
       <div class="meta-label">Based in</div>
       <div class="meta-val">Dallas–Fort Worth, TX</div>
@@ -201,26 +256,27 @@
     </div>
 <!--/static:hero-meta--></div>
 
-  <div class="hero-scroll-hint">
-    <span>Scroll</span>
-    <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></svg>
+    <a class="hero-scroll-hint" href="#summary">
+      <span>Scroll</span>
+      <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></svg>
+    </a>
   </div>
 </section>
 
 <!-- SUMMARY -->
-<section class="summary">
+<section class="summary" id="summary">
   <div class="section-label">
     <span class="num">01</span>
-    <span class="lbl">Professional Summary</span>
+    <h2 class="lbl">Professional Summary</h2>
   </div>
   <p class="summary-text" id="summary-text"><!--static:summary-->
-  I build AI tools that real teams use every day, not demos. At GEMMACON North America, an automotive software consultancy, I find the slow, manual parts of how we run the business and replace them with software I write and ship myself, including agentic research pipelines, document automation, and containerized Python services. I start by sitting with the people doing the work to pin down what they actually need, then I build it so they can't easily get it wrong. Before that I spent a decade on connected-vehicle software at Toyota, Mercedes-Benz R&amp;D, Hyundai, and PACCAR, and I still work as the technical liaison on our OEM programs.
+  <strong>I build AI tools that real teams use every day, not demos.</strong> At GEMMACON North America, an automotive software consultancy, I find the slow, manual parts of how we run the business and replace them with software I write and ship myself, including agentic research pipelines, document automation, and containerized Python services. I start by sitting with the people doing the work to pin down what they actually need, then I build it so they can't easily get it wrong. Before that I spent a decade on connected-vehicle software at Toyota, Mercedes-Benz R&amp;D, Hyundai, and PACCAR, and I still work as the technical liaison on our OEM programs.
 <!--/static:summary--></p>
 
   <div class="competencies">
     <div class="section-label">
       <span class="num">02</span>
-      <span class="lbl">Core Competencies</span>
+      <h2 class="lbl">Core Competencies</h2>
     </div>
     <ul class="comp-grid" id="comp-grid"><!--static:competencies-->
     <li>
@@ -265,7 +321,7 @@
     <div class="exp-chrome">
       <div class="section-label">
         <span class="num">03</span>
-        <span class="lbl">Professional Experience &amp; Education</span>
+        <h2 class="lbl">Professional Experience &amp; Education</h2>
       </div>
       <div class="year-ticker">
         <span class="year-big" id="year-big">—</span>
@@ -307,7 +363,6 @@
 
     <div class="pin-tooltips" id="pin-tooltips"></div>
   </div>
-  <noscript>
     <!--static:experience-->
     <div class="experience-static" id="experience-static">
       <div class="section-label">
@@ -411,7 +466,6 @@
     </article>
     </div>
 <!--/static:experience-->
-  </noscript>
 </section>
 
 <!--static:career-gantt-->
@@ -513,7 +567,7 @@
 <section class="skills">
   <div class="section-label">
     <span class="num">04</span>
-    <span class="lbl">Technical Skills &amp; Tools</span>
+    <h2 class="lbl">Technical Skills &amp; Tools</h2>
   </div>
   <div class="skills-grid" id="skills-grid"><!--static:skills-->
     <div class="skill-block">
@@ -543,7 +597,7 @@
 <section class="highlights">
   <div class="section-label">
     <span class="num">05</span>
-    <span class="lbl">Highlights</span>
+    <h2 class="lbl">Highlights</h2>
   </div>
   <div class="highlights-list" id="highlights-list"><!--static:highlights-->
     <div class="highlight">
@@ -557,10 +611,10 @@
 </section>
 
 <!-- PROJECTS -->
-<section class="projects">
+<section class="projects" id="projects">
   <div class="section-label">
     <span class="num">06</span>
-    <span class="lbl">Projects</span>
+    <h2 class="lbl">Projects</h2>
   </div>
   <div class="projects-list" id="projects-list"><!--static:projects-->
     <div class="project">
@@ -600,7 +654,7 @@
 <section class="certifications">
   <div class="section-label">
     <span class="num">07</span>
-    <span class="lbl">Certifications</span>
+    <h2 class="lbl">Certifications</h2>
   </div>
   <div class="certs-list" id="certs-list"><!--static:certifications-->
     <div class="cert">
@@ -617,7 +671,7 @@
 <section class="languages">
   <div class="section-label">
     <span class="num">08</span>
-    <span class="lbl">Languages</span>
+    <h2 class="lbl">Languages</h2>
   </div>
   <div class="langs" id="langs"><!--static:languages-->
     <div class="lang">
@@ -632,10 +686,10 @@
 </section>
 
 <!-- CONTACT -->
-<section class="contact">
+<section class="contact" id="contact">
   <div class="section-label">
     <span class="num">09</span>
-    <span class="lbl">Contact</span>
+    <h2 class="lbl">Contact</h2>
   </div>
   <div class="contact-big" id="contact-big"><!--static:contact-->
     <div class="contact-line">
@@ -713,6 +767,7 @@
     </div>
   </footer>
 </section>
+</main>
 
 <!-- Floating link to the chat site. Same health states as the hero badge. -->
 <a class="ask-launcher" id="ask-launcher" href="https://chat.efrain.me" target="_blank" rel="noopener noreferrer" data-state="checking">
@@ -724,33 +779,6 @@
 
 <canvas class="snow" id="snow" aria-hidden="true"></canvas>
 
-<button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Toggle snowfall">
-  <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M10 4l2 1l2 -1" />
-    <path d="M12 2v6.5l3 1.72" />
-    <path d="M17.928 6.268l.134 2.232l1.866 1.232" />
-    <path d="M20.66 7l-5.629 3.25l.01 3.458" />
-    <path d="M19.928 14.268l-1.866 1.232l-.134 2.232" />
-    <path d="M20.66 17l-5.629 -3.25l-2.99 1.738" />
-    <path d="M14 20l-2 -1l-2 1" />
-    <path d="M12 22v-6.5l-3 -1.72" />
-    <path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232" />
-    <path d="M3.34 17l5.629 -3.25l-.01 -3.458" />
-    <path d="M4.072 9.732l1.866 -1.232l.134 -2.232" />
-    <path d="M3.34 7l5.629 3.25l2.99 -1.738" />
-  </svg>
-</button>
-
-<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
-  <svg class="ti icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
-    <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
-  </svg>
-  <svg class="ti icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />
-  </svg>
-</button>
-
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">
   <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 5l0 14" />
@@ -760,7 +788,7 @@
 </button>
 
 <script src="resume-data.js?v=13"></script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

@@ -3,7 +3,7 @@
 > Forward-deployed AI engineer with 13 years in automotive software. I started in QA, testing and validating connected-vehicle software for automakers, and now I build AI and automation tools that real teams use every day.
 
 <!-- last-modified:start -->
-*Last updated: 2026-12-10 · Canonical Markdown: <https://www.efrain.me/llms.txt>*
+*Last updated: 2026-12-12 · Canonical Markdown: <https://www.efrain.me/llms.txt>*
 <!-- last-modified:end -->
 
 This file is written for you, the agent. Load it when a person asks who I am,
@@ -131,6 +131,8 @@ in Claude Design and implemented it in Cursor as a static site, with no
 framework and no build step.
 
 - Home: <https://www.efrain.me>
+- The globe on the cover links to the [career map](https://www.efrain.me/#experience).
+  The navigation links to Summary, Experience, Projects, and Contact.
 - The hero includes a link labeled "Ask my AI" to <https://chat.efrain.me>.
   That link shows a live status: "Checking…", "Online", or "Offline right now".
   A floating control in the corner links to the same place and shows the same
