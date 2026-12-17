@@ -148,13 +148,19 @@ node scripts/sync-agent-profile.mjs --check
 
 ## Deploy
 
-```bash
-# Manual
-vercel --prod
+Production is the `main` branch. It deploys to https://www.efrain.me,
+https://efrain.me (redirects to www), https://frin.bot, and https://www.frin.bot.
 
-# Or just push to main if GitHub integration is connected
+```bash
 git push origin main
 ```
 
-No `vercel.json` is needed for this shape. Only add one if you want to
-customize headers, redirects, or caching.
+Staging is the long-lived `staging` branch. It deploys to https://stg.efrain.me
+and https://stg.frin.bot. Put major updates there first. Those hosts send
+`X-Robots-Tag: noindex` (see `vercel.json`) and ask for a Vercel sign-in,
+same as other preview URLs. Production custom domains stay public.
+Merging `staging` into `main` is what publishes to production.
+
+```bash
+git push origin staging
+```
