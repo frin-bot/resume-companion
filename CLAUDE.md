@@ -157,8 +157,9 @@ git push origin main
 
 Staging is the long-lived `staging` branch. It deploys to https://stg.efrain.me
 and https://stg.frin.bot. Put major updates there first. Those hosts send
-`X-Robots-Tag: noindex` (see `vercel.json`). Merging `staging` into `main`
-is what publishes to production.
+`X-Robots-Tag: noindex` (see `vercel.json`) and ask for a Vercel sign-in,
+same as other preview URLs. Production custom domains stay public.
+Merging `staging` into `main` is what publishes to production.
 
 ```bash
 git push origin staging

@@ -52,7 +52,9 @@ A push to `staging` updates:
 - https://stg.frin.bot
 
 `main` stays on production (https://www.efrain.me and https://frin.bot).
-Those staging hosts respond with `X-Robots-Tag: noindex`.
+Those staging hosts respond with `X-Robots-Tag: noindex`. Opening them
+asks you to sign in with Vercel. Pull request previews use that same
+login. Production does not.
 
 ## Push to GitHub
 
