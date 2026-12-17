@@ -41,7 +41,18 @@ vercel --prod    # production
 1. Push this repo to GitHub (steps below).
 2. Go to https://vercel.com/new and import the repo.
 3. Framework: **Other** (Vercel auto-detects).
-4. Click **Deploy**. Future pushes to `main` auto-deploy.
+4. Click **Deploy**. Future pushes to `main` auto-deploy to production.
+
+## Staging
+
+Major updates deploy from the long-lived `staging` branch, not from `main`.
+A push to `staging` updates:
+
+- https://stg.efrain.me
+- https://stg.frin.bot
+
+`main` stays on production (https://www.efrain.me and https://frin.bot).
+Those staging hosts respond with `X-Robots-Tag: noindex`.
 
 ## Push to GitHub
 
